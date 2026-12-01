@@ -55,7 +55,7 @@ const NAIROBI: LocationDraft = {
   slug: "nairobi",
   intent: "Commercial, corporate and residential estate buyers in the capital who are comparing security providers.",
   metaTitle: "Security for Nairobi Offices, Business Parks and Estates",
-  metaDescription: "How Nairobi offices, business parks and residential estates can plan guarding and monitoring, what to ask providers, and how to request a site assessment from JOLU SECURITY.",
+  metaDescription: "How Nairobi offices, business parks and estates can plan guarding and monitoring, what to ask providers and how to request a site assessment from JOLU SECURITY.",
   h1Topic: "Security in Nairobi",
   evidence: evidenceFor("nairobi"),
   sections: [
@@ -69,7 +69,7 @@ const NAIROBI: LocationDraft = {
       "Basement parking, service entrances and loading bays deserve their own line in any plan. Deliveries and contractors arrive all day, so the plan should say how they are logged, who escorts them and how a vehicle is checked on the way in and out.",
     ]),
     sec("estates", "Residential estates and apartment blocks", ["OFF-NBO-01"], [
-      "Gated estates and apartment blocks have to balance convenience for residents against control over who comes in. Residents want visitors and delivery riders to be waved through quickly, while the committee wants every entry recorded and every unfamiliar face questioned.",
+      "Gated estates and apartment blocks have to balance convenience for residents against control over who comes in. Residents want visitors and delivery riders to be waved through without fuss, while the committee wants every entry recorded and every unfamiliar face questioned.",
       "A written visitor procedure settles this in advance. It should say what a guard asks, which resident confirms a visitor, how house helps and tradespeople are entered in the visitor book and what happens when a resident is unreachable, so that guards are not left to improvise at the gate.",
       "Perimeter walls, electric fencing and lighting are physical measures, but they only work when someone watches them. Ask how patrols are scheduled around the estate edge and how a fault in lighting or fencing is reported and repaired.",
     ]),
@@ -102,7 +102,7 @@ const NAKURU: LocationDraft = {
   slug: "nakuru",
   intent: "Rift Valley farm, estate, commercial and institutional buyers around Nakuru, including visitors who want to know whether they can call at the office.",
   metaTitle: "Security for Nakuru Farms, Estates and Institutions",
-  metaDescription: "Planning security for farms, estates, shops and institutions in and around Nakuru: long boundaries, remote gates, night cover and how to request a site assessment from JOLU SECURITY.",
+  metaDescription: "Planning security for farms, estates, shops and institutions around Nakuru: long boundaries, remote gates and how to request a site assessment from JOLU SECURITY.",
   h1Topic: "Security in Nakuru",
   evidence: evidenceFor("nakuru"),
   sections: [
@@ -132,7 +132,7 @@ const NAKURU: LocationDraft = {
       "Ask which services are provided from the Nakuru office and which depend on a team travelling from elsewhere. Distance to a farm gate changes how a plan works, so a provider should be able to describe it plainly in writing.",
     ]),
     sec("request", "How to request a site assessment in Nakuru", ["OFF-NAK-01"], [
-      "Send an enquiry through the form on this site or call the number shown on this page. Describe the property, the length of the boundary, the number of gates, the hours you need covered and any current guards, fencing or cameras.",
+      "Send an enquiry through the form on this site, or phone the number displayed here. Describe the property, the length of the boundary, the number of gates, the hours you need covered and any current guards, fencing or cameras.",
       "The assessment is carried out on your property, so be ready to walk the boundary with whoever visits. Ask for the written proposal to be sent to you so that you can compare it with others before you decide.",
     ]),
     sec("faq-night", "Is a night guard enough for a large farm?", ["OFF-NAK-01"], [
@@ -148,13 +148,13 @@ const RONGO: LocationDraft = {
   slug: "rongo",
   intent: "Home, institution and construction-site buyers in Rongo and the surrounding Kuria and Migori area, where homesteads are dispersed and sites can be far from the town.",
   metaTitle: "Security for Rongo Homes, Schools and Building Sites",
-  metaDescription: "Security planning for homes, schools, churches and building sites in Rongo: dispersed compounds, night cover, materials on site and how to request a site assessment from JOLU SECURITY.",
+  metaDescription: "Security planning for homes, schools, churches and building sites in Rongo: spread-out compounds and how to request a site assessment from JOLU SECURITY.",
   h1Topic: "Security in Rongo",
   evidence: evidenceFor("rongo"),
   sections: [
     sec("answer", "Security planning for homes, institutions and building sites in Rongo", ["OFF-RON-01"], [
       "Rongo is a town in south-western Kenya with farmland, trading centres and growing construction around it, so security needs here often concern a homestead set back from the road, a school compound or a building site that is unattended at night. Start with a site assessment that looks at access, lighting and who is on the property at different hours.",
-      "This page is for homeowners, landlords, school and church administrators, clinic managers and contractors who are choosing security arrangements in and around Rongo, and it explains what to plan and what to ask.",
+      "This page is for homeowners, landlords, school and church administrators, clinic managers and contractors who are choosing security arrangements in and around Rongo, and it sets out how to approach the decision.",
     ]),
     sec("homes", "Homes and rental properties", ["OFF-RON-01"], [
       "Many homes in the area sit inside a fenced compound with a single gate and little street lighting. The simplest gains are usually basic: a sound gate and lock, light at the entrance and the sides of the house, and a clear routine for who has keys.",
@@ -167,14 +167,14 @@ const RONGO: LocationDraft = {
     ]),
     sec("construction", "Construction sites", ["OFF-RON-01"], [
       "Building sites hold cement, steel, fittings and tools that are costly to replace, and they change shape as work moves from foundations to roofing. The security plan should be reviewed whenever the layout or working hours change.",
-      "A materials register at the gate, a rule that nothing leaves without a signed slip and a clear line between workers and visitors do more to reduce losses than guards alone. Ask the contractor and the provider who is responsible for each of these.",
+      "A materials register at the gate, a rule that nothing leaves without a signed slip and a clear line between workers and visitors do more to reduce losses than guards alone. Ask both the contractor and the provider who answers for each of these.",
     ]),
-    sec("area", "Kuria, Migori and neighbouring areas", ["OFF-RON-01", "OFF-RON-10"], [
+    sec("area", "Areas beyond Rongo town", ["OFF-RON-01", "OFF-RON-10"], [
       "Rongo lies in Migori County, and buyers further out, for example towards Kuria and the Tanzania border, often ask whether a provider can cover a site in their own area. The answer that matters is the written list of areas that the provider has verified for the Rongo office.",
       "If your property is not named in that list, ask the provider in writing whether it can be served, from where, and what that changes about supervision. Do not assume that a town page covers every neighbouring area.",
     ]),
     sec("request", "How to request a site assessment in Rongo", ["OFF-RON-01"], [
-      "Use the enquiry form on this site or call the number shown on this page, and describe the property, how people reach it, the hours you want covered and what protection you already have.",
+      "Fill in the enquiry form on this site or telephone the number displayed here, and say what the property is, how people reach it, the hours you want covered and what protection you already have.",
       "Because roads and distances vary, say how to find the site and who will meet the assessor there. Ask for a written proposal that you can read at your own pace and compare with others.",
     ]),
     sec("faq-caretaker", "Is a caretaker enough while the family is away?", ["OFF-RON-01"], [

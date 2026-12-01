@@ -2,11 +2,13 @@ import { notFound } from "next/navigation"
 import { ServiceLanding } from "@/components/aeo/service-landing"
 import { ContactCta } from "@/components/pages/contact-cta"
 import { EvidenceSections } from "@/components/pages/evidence-sections"
+import { InternalLinks } from "@/components/pages/internal-links"
 import { LocationOverview } from "@/components/pages/location-overview"
 import { ClassPage } from "@/components/pages/class-page"
 import { ServiceOverview } from "@/components/pages/service-overview"
 import { SiteShell } from "@/components/site-shell"
 import type { PageKind } from "@/lib/seo/page-models"
+import { locationLinks } from "@/lib/seo/records/location-links"
 import { getPublishedPage } from "@/lib/seo/publication-gate"
 import { getServiceContent } from "@/lib/seo/service-content"
 import { sectionsMatchContent } from "@/lib/seo/service-sections"
@@ -31,6 +33,7 @@ export function PublishedPage({ kind, slug }: { kind: PageKind; slug: string }) 
       {page.kind === "service" ? <ServiceOverview page={page} /> : <LocationOverview page={page} />}
       <EvidenceSections page={page} />
       <ContactCta page={page} />
+      {page.kind === "location" ? <InternalLinks links={locationLinks(slug)} heading="Related pages" /> : null}
     </SiteShell>
   )
 }

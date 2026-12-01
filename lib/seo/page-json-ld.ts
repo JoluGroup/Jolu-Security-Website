@@ -2,6 +2,7 @@
 // (a frozen, registered snapshot); anything else returns null, so unpublished pages can never leak markup.
 // Only gate-verified values and lib/services.ts are used. Deliberately absent: hours, geo, prices, ratings,
 // reviews, licences, social profiles and FAQ markup.
+import { buildInsightJsonLd } from "@/lib/seo/insight-json-ld"
 import { canonicalUrl } from "@/lib/seo/metadata"
 import { getManifestEntry, isPublishedSnapshot } from "@/lib/seo/publication-gate"
 import { SERVICES } from "@/lib/services"
@@ -31,6 +32,11 @@ export function buildPageJsonLd(page: unknown) {
     // The privacy notice carries no structured data.
     const entry = getManifestEntry(page)
     if (!entry || page.kind === "privacy") return null
+    // An insight guide with FAQ sections gets Article + FAQPage built from the same reviewed sections (lib/seo/insight-json-ld.ts).
+    if (page.kind === "insight") {
+      const guide = buildInsightJsonLd({ url, sections: page.sections, title: entry.title, description: entry.description, websiteId: `${siteConfig.url}/#website`, organizationId: ORG_ID })
+      if (guide) return guide
+    }
     return {
       "@context": "https://schema.org",
       "@type": page.kind === "about" ? "AboutPage" : "WebPage",

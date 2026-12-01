@@ -34,7 +34,7 @@ const DRAFTS: Readonly<Record<IndustrySlug, IndustryDraft>> = {
       title: "Construction Site Security in Kenya",
       description: "How to plan security for an active building site in Kenya: access, materials, plant, site changes and the services that usually apply.",
     },
-    linkedServices: ["manned-guarding", "cctv-installation", "alarm-response", "k9-unit-services", "electric-fencing"],
+    linkedServices: ["manned-guarding", "cctv-installation", "alarm-response", "k9-unit-services"],
     sections: [
       ["answer", "Security for a construction site", [
         "A construction site is protected by a plan that follows the work: controlled gates, a record of who and what enters, watch over stored materials and plant, and a review each time the layout or working hours change.",
@@ -46,11 +46,10 @@ const DRAFTS: Readonly<Record<IndustrySlug, IndustryDraft>> = {
         "Many people pass through a site, including employees, subcontractors, drivers and visitors, so identifying who belongs on the site on a given day is part of the task.",
         "Periods when nobody is working, such as evenings, weekends and holidays, leave stored items unattended, and a site manager decides which of those periods need people on the ground.",
       ]],
-      ["services", "Services that typically apply", [
+      ["services", "Which services fit a building site", [
         "Manned guarding usually forms the base of a site plan, with guards at the delivery gate and the stores keeping an entry record and watching storage areas.",
         "CCTV installation can add recorded observation of gates and storage yards, although cameras on a changing site may need to be moved as the build progresses.",
-        "Alarm response may suit a site office, container store or completed floor where an alarm is fitted. K9 unit services can add a further layer on large or open plots after an assessment.",
-        "Electric fencing is more likely to suit a stable boundary than a changing one, so it is usually considered for sites where the perimeter will stay in place for a long period.",
+        "Alarm response may suit a site office, container store or completed floor where an alarm is fitted. K9 unit services can add a further layer on large or open plots after an assessment, since a changing boundary is hard to fence in a lasting way.",
       ]],
       ["assessment", "How a site assessment works for a build", [
         "A site assessment for a build starts with the site manager and the programme of work, because the phases decide where materials sit and when areas are empty.",
@@ -93,7 +92,7 @@ const DRAFTS: Readonly<Record<IndustrySlug, IndustryDraft>> = {
         "Offices hold equipment, records and cash handling points, so the threat is not only to the building but to what is kept inside it and to the people who work there.",
         "After-hours periods change the picture, since cleaners, late workers and deliveries need access while most of the building is empty.",
       ]],
-      ["services", "Services that typically apply", [
+      ["services", "Which services fit business premises", [
         "Manned guarding commonly covers the reception desk, the gate and the parking area, keeping a visitor register and handling the arrival of deliveries and contractors.",
         "CCTV installation adds recorded coverage of entrances, parking and corridors, which helps a manager review an incident and check how access is being used.",
         "Alarm response suits premises that are empty out of hours, and electric fencing may be considered for a compound with an open perimeter.",
@@ -140,7 +139,7 @@ const DRAFTS: Readonly<Record<IndustrySlug, IndustryDraft>> = {
         "Residents are a shared audience, so rules about visitors and deliveries have to be simple enough for everyone to follow and fair enough that the association will support them.",
         "Night-time brings a different pattern, when fewer people are about and a missed alert from an unattended gate can go unnoticed for hours.",
       ]],
-      ["services", "Services that typically apply", [
+      ["services", "Which services fit a home or estate", [
         "Manned guarding normally covers the main gate and the patrol of the grounds, with a visitor log and a clear procedure for admitting deliveries and guests.",
         "CCTV installation gives recorded coverage of gates and approaches, and electric fencing may suit a boundary wall that is stable and well maintained.",
         "Alarm response suits individual homes and common buildings that are alarmed, and K9 unit services can add a patrol layer on a larger estate after assessment.",
@@ -186,7 +185,7 @@ const DRAFTS: Readonly<Record<IndustrySlug, IndustryDraft>> = {
         "Back-of-house areas such as kitchens, stores and staff entrances need a different kind of control, because stock and staff movements are less visible to guests but matter just as much.",
         "Events change the demand on a venue for a few hours, with larger crowds, extra entrances in use and people arriving in groups at the same moment.",
       ]],
-      ["services", "Services that typically apply", [
+      ["services", "Which services fit a hotel or venue", [
         "Manned guarding commonly covers the entrance, the parking area and the staff entrance, with guards briefed to be polite to guests while watching for anything unusual.",
         "Events security adds personnel for a wedding, conference or function, and CCTV installation provides recorded coverage of entrances, parking and service areas.",
         "Alarm response suits a property that is quiet overnight, and VIP close protection is a separate personal service some venues arrange when a guest or speaker calls for it.",

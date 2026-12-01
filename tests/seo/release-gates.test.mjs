@@ -109,7 +109,10 @@ test("CI guard: the publication manifest stays empty until PRG-01 (approved priv
   const { PUBLICATION_MANIFEST } = await import("@/lib/seo/publication-manifest")
   const prg01 = RG.PRODUCTION_RELEASE_GATE.find((p) => p.id === "PRG-01")
   const privacyReady = RG.productionReleaseBlockers([prg01]).length === 0
-  if (PUBLICATION_MANIFEST.length > 0) assert.ok(privacyReady, "a page is in the publication manifest but the privacy notice (PRG-01) is not verified")
+  // Release 05: the privacy notice itself must be publishable first, so /privacy is the ONE entry allowed while PRG-01 is pending.
+  // Any other entry needs PRG-01 VERIFIED.
+  const others = PUBLICATION_MANIFEST.filter((e) => e.publicPath !== "/privacy")
+  if (others.length > 0) assert.ok(privacyReady, "a page other than /privacy is in the publication manifest but the privacy notice (PRG-01) is not verified")
   assert.equal(privacyReady, false, "today PRG-01 is pending, so this guard is live")
   assert.equal(PUBLICATION_MANIFEST.length, 0)
 })

@@ -76,10 +76,12 @@ export const RECLASSIFIED_EVIDENCE: Readonly<Record<string, { to: GateClass; ite
   ]),
 )
 
-/** Production items that still block activation. Empty only when every item is VERIFIED with a verifier, date and reference. */
-export function productionReleaseBlockers(items: readonly ProductionItem[] = PRODUCTION_RELEASE_GATE): readonly string[] {
+/** Production items that still block activation. Empty only when every item is VERIFIED with a verifier, date and reference, and (when `privacyNoticePublished` is given) PRG-01 matches the published state of /privacy. Use releaseBlockers() in lib/seo/privacy-notice.ts for the tied check. */
+export function productionReleaseBlockers(items: readonly ProductionItem[] = PRODUCTION_RELEASE_GATE, privacyNoticePublished?: boolean): readonly string[] {
   if (!Array.isArray(items) || items.length === 0) return ["production release gate is missing"]
   const ok = (x: ProductionItem) =>
     x.status === "VERIFIED" && typeof x.verifiedBy === "string" && x.verifiedBy.trim() !== "" && typeof x.reference === "string" && x.reference.trim() !== "" && typeof x.verifiedOn === "string" && /^\d{4}-\d{2}-\d{2}$/.test(x.verifiedOn)
-  return items.filter((x) => !ok(x)).map((x) => `${x.id} ${x.title}`)
+  // Release 05: PRG-01 is tied to the real state. Callers that know it (lib/seo/privacy-notice.ts releaseBlockers) pass `false`
+  // while the gate does not publish /privacy, and PRG-01 then blocks even if its status was set to VERIFIED by hand.
+  return items.filter((x) => !ok(x) || (privacyNoticePublished === false && x.id === "PRG-01")).map((x) => `${x.id} ${x.title}`)
 }

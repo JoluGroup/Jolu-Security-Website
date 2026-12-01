@@ -6,6 +6,17 @@ import path from "node:path"
 
 const stripComments = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1")
 
+// Release 05: one canonical template serves every page class. The route folder decides the kind.
+const KIND_BY_FOLDER = { services: "service", locations: "location", industries: "industry", insights: "insight" }
+const ROUTE_ROOTS = ["app/services", "app/locations", "app/industries", "app/insights", "app/about", "app/privacy"]
+/** Splits a public path into { kind, slug } for every class, or null. */
+export function classOfPublicPath(publicPath) {
+  if (publicPath === "/about") return { kind: "about", slug: "about" }
+  if (publicPath === "/privacy") return { kind: "privacy", slug: "privacy" }
+  const m = /^\/(services|locations|industries|insights)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(publicPath ?? "")
+  return m ? { kind: KIND_BY_FOLDER[m[1]], slug: m[2] } : null
+}
+
 /** The route file a future page must use: static folder, one fixed slug. */
 export const routeFileFor = (publicPath) => `app/${publicPath.slice(1)}/page.tsx`
 
@@ -15,10 +26,9 @@ export function verifyManifestRoutes(entries, root) {
   let checked = 0
   for (const e of entries) {
     checked++
-    const m = /^\/(services|locations)\/([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(e.publicPath ?? "")
-    if (!m) { problems.push(`${e.publicPath}: not a service or location path`); continue }
-    const kind = m[1] === "services" ? "service" : "location"
-    const slug = m[2]
+    const cls = classOfPublicPath(e.publicPath)
+    if (!cls) { problems.push(`${e.publicPath}: not a path of a known page class`); continue }
+    const { kind, slug } = cls
     if (e.routeFile !== routeFileFor(e.publicPath)) { problems.push(`${e.publicPath}: routeFile must be ${routeFileFor(e.publicPath)}`); continue }
     if (/\[|\]/.test(e.routeFile)) { problems.push(`${e.publicPath}: dynamic route folders are not allowed`); continue }
     const file = path.join(root, e.routeFile)
@@ -38,7 +48,7 @@ export function verifyManifestRoutes(entries, root) {
   return { checked, problems }
 }
 
-/** Route files under app/services and app/locations that have no manifest entry (a page that could be reached unpublished). */
+/** Route files under every class folder (services, locations, industries, insights, about, privacy) that have no manifest entry (a page that could be reached unpublished). */
 export function findUnmanifestedRoutes(entries, root) {
   const listed = new Set(entries.map((e) => e.routeFile))
   const found = []
@@ -50,8 +60,7 @@ export function findUnmanifestedRoutes(entries, root) {
       else found.push(path.relative(root, p).split(path.sep).join("/"))
     }
   }
-  walk(path.join(root, "app/services"))
-  walk(path.join(root, "app/locations"))
+  for (const d of ROUTE_ROOTS) walk(path.join(root, d))
   return found.filter((f) => !listed.has(f))
 }
 
@@ -90,14 +99,14 @@ export function verifyRouteTemplates(root, plannedSlugs) {
       else files.push(path.relative(root, p).split(path.sep).join("/"))
     }
   }
-  walk(path.join(root, "app/services"))
-  walk(path.join(root, "app/locations"))
+  for (const d of ROUTE_ROOTS) walk(path.join(root, d))
   for (const f of files) {
-    const m = /^app\/(services|locations)\/([a-z0-9]+(?:-[a-z0-9]+)*)\/page\.tsx$/.exec(f)
+    const m = /^app\/(?:(services|locations|industries|insights)\/([a-z0-9]+(?:-[a-z0-9]+)*)|(about|privacy))\/page\.tsx$/.exec(f)
     if (!m) { problems.push(`${f}: not a static page.tsx in a single planned-slug folder`); continue }
-    const kind = m[1] === "services" ? "service" : "location"
-    if (!(plannedSlugs[kind] ?? []).includes(m[2])) { problems.push(`${f}: ${m[2]} is not a planned ${kind} slug`); continue }
-    if (readFileSync(path.join(root, f), "utf8") !== goodRoute(kind, m[2])) problems.push(`${f}: differs from the canonical gated template`)
+    const kind = m[3] ?? KIND_BY_FOLDER[m[1]]
+    const slug = m[3] ?? m[2]
+    if (!(plannedSlugs[kind] ?? []).includes(slug)) { problems.push(`${f}: ${slug} is not a planned ${kind} slug`); continue }
+    if (readFileSync(path.join(root, f), "utf8") !== goodRoute(kind, slug)) problems.push(`${f}: differs from the canonical gated template`)
   }
   return { files, problems }
 }

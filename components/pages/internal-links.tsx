@@ -1,11 +1,15 @@
 import Link from "next/link"
+import { isLinkablePath } from "@/lib/seo/links"
 import { publishedPagePaths } from "@/lib/seo/publication-gate"
 
 export type InternalLink = { href: string; label: string }
 
-/** Keeps a link only if it points at the homepage (or one of its anchors) or at a page that passed the gate. Unpublished targets are dropped. */
+/**
+ * Keeps a link only if lib/seo/links.ts says its target is linkable: the homepage (or one of its anchors), a live static page
+ * or a page that passed the gate. Unpublished targets are dropped, so no component can render a link to a draft page.
+ */
 export function allowedLinks(links: readonly InternalLink[], published: readonly string[] = publishedPagePaths()): InternalLink[] {
-  return links.filter((l) => l.href === "/" || l.href.startsWith("/#") || published.includes(l.href))
+  return links.filter((l) => isLinkablePath(l.href, published))
 }
 
 export function InternalLinks({ links, heading = "Related" }: { links: readonly InternalLink[]; heading?: string }) {

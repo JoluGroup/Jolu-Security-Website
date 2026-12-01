@@ -6,6 +6,7 @@ import { renderComponent } from "./render-helper.mjs"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
 const { siteConfig } = await import("@/lib/site-config")
+const R05 = await import("../helpers/manifest-routes.mjs")
 const { OFFICES, getApprovedOffices, selectApprovedOffices, PLANNED_OFFICE_NAMES } = await import("@/lib/offices")
 const { CLIENT_CATEGORIES, getApprovedClientCategories, selectApprovedClientCategories } = await import("@/lib/client-categories")
 const { CLAIMS, getApprovedClaims } = await import("@/lib/claims")
@@ -189,7 +190,11 @@ describe("rendered copy carries no unsupported claim phrases", () => {
   it("app and components string content has no hit", () => {
     const hits = []
     for (const f of files(["app", "components"])) {
-      const src = stripComments(readFileSync(f, "utf8"))
+      let src = stripComments(readFileSync(f, "utf8"))
+      // a route file that is byte-identical to the canonical gated template carries its own slug (for example "psra"); the slug is a path, not copy
+      const rel = path.relative(ROOT, f).split(path.sep).join("/")
+      const cls = /^app\/.*\/page\.tsx$/.test(rel) ? R05.classOfPublicPath(`/${rel.slice(4, -"/page.tsx".length)}`) : null
+      if (cls && readFileSync(f, "utf8") === R05.goodRoute(cls.kind, cls.slug)) src = src.replaceAll(cls.slug, "slug")
       for (const rx of PATTERNS) if (rx.test(src)) hits.push(`${path.relative(ROOT, f)}: ${rx}`)
     }
     assert.deepEqual(hits, [])

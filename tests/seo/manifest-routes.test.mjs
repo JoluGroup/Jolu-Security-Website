@@ -33,10 +33,11 @@ test("production: the manifest is empty, routes exist only as canonical template
   // (stronger than "none exists": the file is pinned byte for byte), so no unpublished page can be reached.
   const unmanifested = R.findUnmanifestedRoutes(PUBLICATION_MANIFEST, ROOT)
   const { knownSlugs } = await import("@/lib/seo/publication-gate")
-  const v = R.verifyRouteTemplates(ROOT, { service: knownSlugs("service"), location: knownSlugs("location") })
+  const v = R.verifyRouteTemplates(ROOT, Object.fromEntries(["service", "location", "about", "industry", "insight", "privacy"].map((k) => [k, knownSlugs(k)])))
   assert.deepEqual(v.problems, [])
   assert.deepEqual(unmanifested.sort(), v.files.sort())
-  assert.equal(unmanifested.length, 7)
+  // Release 05: seven services, three locations, about, privacy, four industries, four insights (educational and retail have no route)
+  assert.equal(unmanifested.length, 20)
   // non-vacuity: a tampered template is caught
   const tampered = withTree({ "app/services/manned-guarding/page.tsx": GOOD.replace("notFound()\n  return", "return") }, (d) => R.verifyRouteTemplates(d, { service: ["manned-guarding"], location: [] }))
   assert.equal(tampered.problems.length, 1)
@@ -81,7 +82,7 @@ test("verifier rejects a dynamic route folder, a wrong route file name and a non
   const dyn = { ...E, routeFile: "app/services/[slug]/page.tsx" }
   assert.ok(R.verifyManifestRoutes([dyn], ROOT).problems.some((p) => /routeFile must be/.test(p)))
   assert.ok(R.verifyManifestRoutes([{ ...E, routeFile: "app/services/other/page.tsx" }], ROOT).problems.some((p) => /routeFile must be/.test(p)))
-  assert.ok(R.verifyManifestRoutes([entry("/blog/x")], ROOT).problems.some((p) => /not a service or location path/.test(p)))
+  assert.ok(R.verifyManifestRoutes([entry("/blog/x")], ROOT).problems.some((p) => /not a path of a known page class/.test(p)))
 })
 
 test("a route file with no manifest entry is detected (a reachable page that was never approved)", () => {

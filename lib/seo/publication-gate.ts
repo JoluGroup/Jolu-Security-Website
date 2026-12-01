@@ -12,6 +12,9 @@
 // The gate works on a frozen snapshot of the record, so a record that changes between reads cannot pass. Pages it
 // approves are frozen snapshots registered in a private WeakSet: components accept only those (`assertPublished`).
 import { CLAIM_RULES } from "@/lib/seo/claim-classifier"
+import { classEvaluate, neutraliseTopicTerms, noticeTextDigest, topicScanFor, type TopicProfile } from "@/lib/seo/class-rules"
+import { CLASS_PLANNED_PATHS, CLASS_SLUGS, PAGE_CLASSES, PLANNED_ONLY_PATHS, isClassPageKind, isPageKind, slugOfPath } from "@/lib/seo/page-classes"
+import { stableStringify } from "@/lib/seo/stable-json"
 import { CATEGORY, CLAIM_SCOPE } from "@/lib/seo/claim-scope"
 import { sha256Hex } from "@/lib/seo/digest"
 import { deepFreeze, snapshot } from "@/lib/seo/freeze"
@@ -19,7 +22,7 @@ import { ALL_PAGE_RECORDS } from "@/lib/seo/page-records"
 import type { EvidenceRecord, PageKind, PageRecord, Published } from "@/lib/seo/page-models"
 import { PLANNED_PAGES } from "@/lib/seo/planned-pages"
 import { defaultDeps, type GateDeps } from "@/lib/seo/publication-deps"
-import type { ManifestEntry } from "@/lib/seo/publication-manifest"
+import type { ManifestBindings, ManifestEntry } from "@/lib/seo/publication-manifest"
 import { DESIGNATION_WORDS, DESIGNATIONS, LOCATION_IDENTITY, PHONE_ATTESTATION_KEY, REQUIRED_EVIDENCE, chainRequirements, SERVICE_IDENTITY, type EvidenceRequirements } from "@/lib/seo/publication-requirements"
 import { textProblem } from "@/lib/seo/text-policy"
 import { PLANNED_OFFICE_NAMES } from "@/lib/offices"
@@ -27,6 +30,8 @@ import { SERVICES } from "@/lib/services"
 import { siteConfig } from "@/lib/site-config"
 
 export type { GateDeps }
+/** Digest of the exact privacy notice text (what PRV-02 attests). Re-exported so a reviewer computes it with the gate's own function. */
+export { noticeTextDigest }
 export type GateDecision = { published: boolean; reasons: readonly string[] }
 
 // ---------------------------------------------------------------------------------------------------- primitives
@@ -34,8 +39,9 @@ const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().
 const isStringArray = (v: unknown): v is readonly string[] => Array.isArray(v) && v.every((x) => typeof x === "string")
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const isObj = (v: unknown): v is Record<string, any> => typeof v === "object" && v !== null && !Array.isArray(v)
-const PATH = /^\/(services|locations)\/[a-z0-9]+(-[a-z0-9]+)*$/
-const ROUTE_FILE = /^app\/(services|locations)\/[a-z0-9]+(-[a-z0-9]+)*\/page\.tsx$/
+const PATH = /^(?:\/(?:services|locations|industries|insights)\/[a-z0-9]+(?:-[a-z0-9]+)*|\/about|\/privacy)$/
+const ROUTE_FILE = /^app\/(?:(?:services|locations|industries|insights)\/[a-z0-9]+(?:-[a-z0-9]+)*|about|privacy)\/page\.tsx$/
+const DIGEST = /^[0-9a-f]{64}$/
 const ID = /^[A-Z0-9]+(-[A-Z0-9]+)+$/
 const STATUSES = ["VERIFIED", "PROVISIONAL", "CONFLICTED", "MISSING", "NOT APPLICABLE"]
 const MIN_WORDS = 12 // content-integrity floor (a sentence, not a stub). It is not a search-engine ranking requirement.
@@ -58,6 +64,7 @@ const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim()
 
 /** Slugs allowed per kind come from the planned-page registry, so "migori" and unknown slugs are never valid. */
 export function knownSlugs(kind: PageKind): readonly string[] {
+  if (kind !== "service" && kind !== "location") return isClassPageKind(kind) ? CLASS_SLUGS[kind] : []
   const prefix = kind === "service" ? "/services/" : "/locations/"
   return PLANNED_PAGES.filter((p) => p.path.startsWith(prefix)).map((p) => p.path.slice(prefix.length).replace(/\/$/, ""))
 }
@@ -178,7 +185,11 @@ function educationalPriceSentence(sentence: string): boolean {
   // "two hypothetical sites" / "the two scenarios" count the worked examples, not money; nothing else is exempt.
   return EDUCATIONAL_PRICE_FRAMES.some((f) => f.test(sentence)) && !NUMBER_WORD.test(sentence.replace(/\btwo (?:hypothetical|scenarios)\b/gi, ""))
 }
+// Release 05: while a statutory section, an insight or the privacy notice is scanned, licence/PSRA/registration/compliance NOUNS
+// are read as neutral topic words (lib/seo/class-rules.ts explains what stays blocked). null = the unchanged service/location scan.
+let TOPIC_SCAN: TopicProfile | null = null
 function spansOf(text: string): Span[] {
+  if (TOPIC_SCAN !== null) text = neutraliseTopicTerms(text, TOPIC_SCAN)
   const out: Span[] = []
   for (const { category, re } of SCAN) {
     re.lastIndex = 0
@@ -215,7 +226,7 @@ function permits(claimId: string, span: Span): boolean {
  * Deterministic digest of everything a reviewer approves: text, claim bindings, NAP, coverage, evidence references and
  * the page metadata. Editorial and compliance reviews must carry this value; any later change voids them.
  */
-export function contentDigest(record: unknown, entry: { title?: unknown; description?: unknown } | null): string {
+export function contentDigest(record: unknown, entry: { title?: unknown; description?: unknown; indexable?: unknown } | null): string {
   const r = (isObj(record) ? record : {}) as Record<string, any> // eslint-disable-line @typescript-eslint/no-explicit-any
   const nap = isObj(r.nap) ? r.nap : null
   const cov = isObj(r.verifiedCoverage) ? r.verifiedCoverage : null
@@ -228,8 +239,38 @@ export function contentDigest(record: unknown, entry: { title?: unknown; descrip
     sections: sections.map((s: any) => ({ id: s?.id ?? null, heading: s?.heading ?? null, body: s?.body ?? null, evidenceIds: s?.evidenceIds ?? null, claims: Array.isArray(s?.claims) ? s.claims.map((c: any) => ({ claimId: c?.claimId ?? null, statement: c?.statement ?? null })) : null })), // eslint-disable-line @typescript-eslint/no-explicit-any
     nap: nap ? { displayName: nap.displayName ?? null, branchDesignation: nap.branchDesignation ?? null, streetAddress: nap.streetAddress ?? null, locality: nap.locality ?? null, telephone: nap.telephone ?? null } : null,
     coverage: cov ? { serviceIds: cov.serviceIds ?? null, areas: cov.areas ?? null, evidenceIds: cov.evidenceIds ?? null } : null,
+    // Release 05: the class, its typed class data and the indexability flag are part of what a reviewer approves. Present only
+    // for the new classes and for an explicit flag, so the digest of every service and location record is unchanged.
+    ...(isClassPageKind(r.kind) ? { kind: r.kind, classData: classDataText(r.classData) } : {}),
+    ...(entry && typeof entry.indexable === "boolean" ? { indexable: entry.indexable } : {}),
   }
   return sha256Hex(JSON.stringify(content))
+}
+
+function classDataText(v: unknown): string | null {
+  try {
+    return v === undefined || v === null ? null : stableStringify(v)
+  } catch {
+    return "unserialisable"
+  }
+}
+
+/** Digest of the approval record exactly as approved (who, when, reference, review digests, claim approvals). */
+export function approvalDigest(approval: unknown): string {
+  try {
+    return sha256Hex(stableStringify(approval ?? null))
+  } catch {
+    return sha256Hex("unserialisable")
+  }
+}
+/** Digest of the ledger entries a decision relied on (every id the page needed or the approval cited, and the current entries). */
+export function evidenceDigest(ledger: readonly unknown[], ids: readonly string[]): string {
+  try {
+    const list = [...new Set(ids)].sort().map((id) => [id, (Array.isArray(ledger) ? ledger : []).find((e) => isObj(e) && e.id === id) ?? null])
+    return sha256Hex(stableStringify(list))
+  } catch {
+    return sha256Hex("unserialisable")
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------- ledger
@@ -391,12 +432,13 @@ function copySiblings(list: unknown): readonly unknown[] {
 
 function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown[]): Result {
   const reasons: string[] = []
-  const fail = (): Result => ({ reasons: [...new Set(reasons)], page: null, entry: null, evidence: [] })
+  const fail = (): Result => ({ reasons: [...new Set(reasons)], page: null, entry: null, evidence: [...evidence] })
   let entry: ManifestEntry | null = null
   const evidence = new Set<string>()
   try {
     const r = snapshot(record) as any // eslint-disable-line @typescript-eslint/no-explicit-any
     if (!isObj(r)) return { reasons: ["record is missing or not an object"], page: null, entry: null, evidence: [] }
+    TOPIC_SCAN = topicScanFor(r, null) // manifest title and description (insight, privacy); sections set it per section below
 
     // Dependencies: judged on a frozen copy taken once, so getters, proxies, inherited fields and later mutation cannot
     // change what is authorised. A dependency that cannot be copied as plain data fails closed.
@@ -424,16 +466,16 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
     reasons.push(...ledger.problems)
 
     // Identity
-    if (r.kind !== "service" && r.kind !== "location") reasons.push("kind is not service or location")
+    if (!isPageKind(r.kind)) reasons.push("kind is not a known page kind")
     let slug = ""
     if (!nonEmpty(r.publicPath) || !PATH.test(r.publicPath)) reasons.push("publicPath is missing or malformed")
     else {
-      slug = r.publicPath.split("/")[2]
-      const prefix = r.kind === "service" ? "/services/" : r.kind === "location" ? "/locations/" : ""
+      slug = slugOfPath(r.publicPath)
+      const prefix = isPageKind(r.kind) ? PAGE_CLASSES[r.kind].prefix : ""
       if (!prefix || !r.publicPath.startsWith(prefix)) reasons.push("path does not match kind")
       else if (!knownSlugs(r.kind).includes(slug)) reasons.push("slug is not a planned page")
       if (r.slug !== slug) reasons.push("slug does not match publicPath")
-      if (r.plannedPath !== `${r.publicPath}/` || !PLANNED_PAGES.some((p) => p.path === r.plannedPath)) reasons.push("plannedPath does not match publicPath or the keyword registry")
+      if (r.plannedPath !== `${r.publicPath}/` || !(PLANNED_PAGES.some((p) => p.path === r.plannedPath) || CLASS_PLANNED_PATHS.includes(r.plannedPath)) || PLANNED_ONLY_PATHS.includes(r.publicPath as never)) reasons.push("plannedPath does not match publicPath or the keyword registry")
       if (r.kind === "service") {
         const id = (SERVICE_IDENTITY as Record<string, { serviceId: string }>)[slug]
         if (!id || r.serviceId !== id.serviceId || !SERVICES.some((s) => s.id === r.serviceId)) reasons.push("serviceId does not match the planned service")
@@ -456,10 +498,12 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
           }
           if (hasSensitive(m.title) || hasSensitive(m.description)) reasons.push("manifest metadata contains claim-sensitive wording")
         }
-        entry = { publicPath: m.publicPath, routeFile: m.routeFile, title: m.title, description: m.description }
+        if (m.indexable !== undefined && typeof m.indexable !== "boolean") reasons.push("manifest indexable flag is malformed")
+        if (m.bindings !== undefined && !(isObj(m.bindings) && [m.bindings.content, m.bindings.approval, m.bindings.evidence].every((x) => typeof x === "string" && DIGEST.test(x)) && calendarDay(m.bindings.asOfNotBefore) !== null)) reasons.push("manifest bindings are malformed")
+        entry = { publicPath: m.publicPath, routeFile: m.routeFile, title: m.title, description: m.description, ...(typeof m.indexable === "boolean" ? { indexable: m.indexable } : {}), ...(m.bindings !== undefined ? { bindings: m.bindings } : {}) }
       }
     }
-    const pageScope = r.kind === "service" ? `service:${slug}` : `office:${slug}`
+    const pageScope = r.kind === "service" ? `service:${slug}` : r.kind === "location" ? `office:${slug}` : r.kind === "industry" || r.kind === "insight" ? `${r.kind}:${slug}` : "company"
     const digest = entry ? contentDigest(r, entry) : null
 
     // Status and approval
@@ -547,7 +591,19 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
     }
     // The contact call to action shows the primary phone: it must be the number COM-05 currently attests.
     const com05 = attestedOf("COM-05")
-    if (!isObj(com05) || com05[PHONE_ATTESTATION_KEY] !== siteConfig.contact.primaryPhone.e164) reasons.push("the primary phone shown is not the number currently attested by COM-05")
+    if (PAGE_CLASSES[r.kind as PageKind]?.showsPhone !== false && (!isObj(com05) || com05[PHONE_ATTESTATION_KEY] !== siteConfig.contact.primaryPhone.e164)) reasons.push("the primary phone shown is not the number currently attested by COM-05")
+
+    // Release 05: class-specific rules (lib/seo/class-rules.ts). They can only ADD reasons, required evidence and the exact
+    // out-of-page scopes a cited fact needs; nothing here relaxes a generic check.
+    const classNeeds = new Set<string>()
+    const classScopes = new Set<string>()
+    const cls = classEvaluate({ kind: r.kind, slug, record: r, sections, entry, asOfDay, calendarDay, attestedOf })
+    reasons.push(...cls.reasons)
+    for (const id of cls.needs) {
+      needed.add(id)
+      classNeeds.add(id)
+    }
+    for (const sc of cls.scopes) classScopes.add(sc)
 
     const approvedIds = isObj(a) && isStringArray(a.evidenceIds) ? a.evidenceIds : []
     // Usable = chain resolves to a current entry that is verified, unexpired, unrevoked, correctly scoped for this page.
@@ -561,6 +617,7 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
       const why = unusable(c.tail, asOfDay, approvedDay, req)
       if (why) return { why, current: c.tail.id }
       if (c.tail.scope !== req.scope) return { why: "has no valid evidence scope", current: c.tail.id }
+      if (classNeeds.has(id) && classScopes.has(req.scope)) return { why: null, current: c.tail.id }
       if (req.scope !== "company" && req.scope !== pageScope) return { why: `is scoped to ${req.scope}, not to this page`, current: c.tail.id }
       return { why: null, current: c.tail.id }
     }
@@ -594,6 +651,7 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
     for (const d of SERVICES) siblingParas.add(norm(d.description))
     const bound: { claimId: string; sectionId: string; statement: string }[] = []
     for (const s of sections) {
+      TOPIC_SCAN = topicScanFor(r, isObj(s) && typeof s.id === "string" ? s.id : null)
       if (!isObj(s) || !nonEmpty(s.id) || !nonEmpty(s.heading) || !isStringArray(s.body) || s.body.length === 0 || !s.body.every(nonEmpty)) {
         reasons.push("a content section is malformed")
         continue
@@ -657,10 +715,28 @@ function evaluate(record: unknown, rawDeps: GateDeps, siblings: readonly unknown
       if (bad) reasons.push(`branch designation ${bad}`)
     }
 
+    // Release 05: the manifest is an independent second record of the approval. Required for the new classes; when a service or
+    // location entry carries bindings they are enforced as well. Any difference means a record, approval or ledger entry
+    // changed without the protected manifest changing in the same reviewed commit.
+    if (entry) {
+      const b = entry.bindings
+      if (b === undefined) {
+        if (PAGE_CLASSES[r.kind as PageKind]?.manifestBindingRequired === true) reasons.push("manifest entry has no bindings to the approved content, approval and evidence")
+      } else if (isObj(b)) {
+        if (b.content !== contentDigest(r, entry)) reasons.push("manifest binding: the page content differs from the content the manifest approved")
+        if (b.approval !== approvalDigest(r.approval)) reasons.push("manifest binding: the approval record differs from the one the manifest approved")
+        if (b.evidence !== evidenceDigest(deps.ledger, [...evidence])) reasons.push("manifest binding: the evidence ledger differs from the entries the manifest approved")
+        const floor = calendarDay(b.asOfNotBefore)
+        if (floor === null || floor > asOfDay) reasons.push("manifest binding: the decision date is earlier than the date the manifest was approved as of")
+      }
+    }
+
     if (reasons.length > 0) return fail()
     return { reasons: [], page: r as Published<PageRecord>, entry, evidence: [...evidence] }
   } catch {
     return { reasons: ["gate error: failing closed"], page: null, entry: null, evidence: [] }
+  } finally {
+    TOPIC_SCAN = null
   }
 }
 
@@ -681,6 +757,23 @@ export function publishRecord(record: unknown, deps: GateDeps = defaultDeps(), s
 
 export function isPublished(record: unknown, deps: GateDeps = defaultDeps(), siblings: readonly unknown[] = []): boolean {
   return evaluatePublication(record, deps, siblings).published
+}
+
+/**
+ * What a reviewer writes into the manifest entry of an approved page (Release 05). Evaluates the record against `deps` with
+ * the candidate entry, then digests the content, the approval and the exact evidence relied on. Returns null when the record
+ * has no approval. The result approves nothing: the gate still checks everything and the entry is a reviewed, protected change.
+ */
+export function computeManifestBindings(record: unknown, entry: Omit<ManifestEntry, "bindings">, deps: GateDeps = defaultDeps()): ManifestBindings | null {
+  try {
+    const r: any = snapshot(record) // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (!isObj(r) || !isObj(r.approval)) return null
+    const d = snapshot(deps)
+    const res = evaluate(r, { ...d, manifest: [entry] }, [])
+    return { content: contentDigest(r, entry), approval: approvalDigest(r.approval), evidence: evidenceDigest(d.ledger, res.evidence), asOfNotBefore: String(r.approval.approvedOn) }
+  } catch {
+    return null
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------- helpers
@@ -706,6 +799,10 @@ export function publishedPagePaths(records: readonly PageRecord[] = RECORDS, dep
   return getPublishedPages(records, deps).map((p) => p.publicPath)
 }
 
+function pageLabelOf(p: Published<PageRecord>): string {
+  return p.kind === "service" ? p.serviceId : p.kind === "location" ? p.officeName : p.slug
+}
+
 export function getPublishedNavLinks(records: readonly PageRecord[] = RECORDS, deps: GateDeps = defaultDeps()): readonly { href: string; label: string }[] {
-  return getPublishedPages(records, deps).map((p) => ({ href: p.publicPath, label: p.kind === "service" ? p.serviceId : p.officeName }))
+  return getPublishedPages(records, deps).map((p) => ({ href: p.publicPath, label: pageLabelOf(p) }))
 }

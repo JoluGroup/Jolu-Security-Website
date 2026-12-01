@@ -23,7 +23,7 @@ const office = (code: string) => [...CONTENT_COMMON, ...["01", "02", "05", "06",
  *  - INS-<CODE>-01 editorial and source review; INS-<CODE>-02 compliance sign-off; INS-<CODE>-10..99 one entry per statutory
  *    source the article cites (scope insight:<slug>).
  *  - PRV-01 authorised approver of the privacy notice; PRV-02 the approval record (reference, notice digest, version);
- *    PRV-11..23 one entry per mandatory privacy input (company scope).
+ *    PRV-11..24 one entry per mandatory privacy input (company scope).
  */
 const industry = (code: string) => [...CONTENT_COMMON, `IND-${code}-01`, `IND-${code}-02`] as const
 const insight = (code: string) => [...CONTENT_COMMON, `INS-${code}-01`, `INS-${code}-02`] as const
@@ -48,6 +48,7 @@ export const PRIVACY_REQUIRED_INPUTS: readonly PrivacyInputSpec[] = deepFreeze([
   { id: "marketing-practice", evidenceId: "PRV-21", label: "Whether enquiry details are ever used for marketing", draftRef: "draft: why we use your information" },
   { id: "data-subject-rights", evidenceId: "PRV-22", label: "Data subject rights, how to exercise them and the right to complain to the regulator", draftRef: "draft: your rights" },
   { id: "effective-date-version", evidenceId: "PRV-23", label: "Effective date and version of the notice", draftRef: "draft: changes" },
+  { id: "cookies-analytics-state", evidenceId: "PRV-24", label: "Cookies, analytics and consent state of the website at the effective date (including whether a consent banner exists)", draftRef: "P11" },
 ] as const)
 
 /** Roles an approver of the privacy notice may hold. PRV-01 must attest the approver's name and one of these roles. */

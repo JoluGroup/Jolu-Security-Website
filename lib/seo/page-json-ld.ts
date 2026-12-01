@@ -1,13 +1,26 @@
 // Structured data for a published service, location, about, industry or insight page. Accepts only a page that the gate produced
 // (a frozen, registered snapshot); anything else returns null, so unpublished pages can never leak markup.
 // Only gate-verified values and lib/services.ts are used. Deliberately absent: hours, geo, prices, ratings,
-// reviews, licences, social profiles and FAQ markup.
+// reviews, licences, social profiles and FAQ markup (the one exception: industry pages derive FAQPage from their visible faq section).
 import { canonicalUrl } from "@/lib/seo/metadata"
 import { getManifestEntry, isPublishedSnapshot } from "@/lib/seo/publication-gate"
 import { SERVICES } from "@/lib/services"
 import { siteConfig } from "@/lib/site-config"
 
 const ORG_ID = `${siteConfig.url}/#organization`
+
+/** Question and answer pairs of the visible faq section, or null when there is none or a paragraph is not "Question? Answer.". */
+function faqEntities(sections: readonly { id: string; body: readonly string[] }[]) {
+  const sec = sections.find((s) => s.id === "faq")
+  if (!sec || sec.body.length === 0) return null
+  const out = []
+  for (const p of sec.body) {
+    const i = p.indexOf("? ")
+    if (i < 1 || i + 2 >= p.length) return null
+    out.push({ "@type": "Question", name: p.slice(0, i + 1), acceptedAnswer: { "@type": "Answer", text: p.slice(i + 2) } })
+  }
+  return out
+}
 
 export function buildPageJsonLd(page: unknown) {
   if (!isPublishedSnapshot(page)) return null
@@ -31,6 +44,20 @@ export function buildPageJsonLd(page: unknown) {
     // The privacy notice carries no structured data.
     const entry = getManifestEntry(page)
     if (!entry || page.kind === "privacy") return null
+    // Industry pages: FAQPage markup derived ONLY from the visible "faq" section (one "Question? Answer." paragraph each), so the
+    // markup can never state a question or answer the page does not show. Anything that does not split cleanly emits none.
+    const faq = page.kind === "industry" ? faqEntities(page.sections) : null
+    if (faq) {
+      return {
+        "@context": "https://schema.org",
+        "@type": ["WebPage", "FAQPage"],
+        "@id": `${url}#webpage`,
+        name: entry.title,
+        url,
+        isPartOf: { "@id": `${siteConfig.url}/#website` },
+        mainEntity: faq,
+      }
+    }
     return {
       "@context": "https://schema.org",
       "@type": page.kind === "about" ? "AboutPage" : "WebPage",

@@ -414,3 +414,35 @@ export function insightKeywords(slug: InsightSlug) {
 export function unverifiedStatements(slug: InsightSlug): readonly string[] {
   return INSIGHT_PROVENANCE[slug].filter((p) => p.status !== "VERIFIED-FROM-SOURCE").map((p) => p.statementId)
 }
+
+/**
+ * Consistency problems between the class data and the provenance of one guide (empty = consistent). Rules: every statement has
+ * exactly one provenance entry and vice versa; the source and evidence id agree; a retrieval date, an https address and the
+ * section read are recorded; "VERIFIED-FROM-SOURCE" needs the verbatim source text to have been read; the statement's
+ * `verification` flag and the provenance status agree (a flag cannot be flipped without the provenance, or the reverse).
+ */
+export function provenanceProblems(classData: InsightClassData | null, provenance: readonly StatementProvenance[]): string[] {
+  const out: string[] = []
+  if (!classData) return ["no class data"]
+  const sources = new Map(classData.sources.map((s) => [s.sourceId, s]))
+  const seen = new Set<string>()
+  for (const st of classData.statements) {
+    const ps = provenance.filter((p) => p.statementId === st.statementId)
+    if (ps.length !== 1) { out.push(`statement ${st.statementId} has ${ps.length} provenance entries`); continue }
+    const p = ps[0]
+    seen.add(p.statementId)
+    const src = sources.get(st.sourceId)
+    if (!src) out.push(`statement ${st.statementId} cites an unknown source`)
+    if (p.sourceId !== st.sourceId) out.push(`statement ${st.statementId}: provenance source differs from the statement source`)
+    if (src && p.evidenceId !== src.evidenceId) out.push(`statement ${st.statementId}: provenance evidence id differs from the source evidence id`)
+    if (!/^https:\/\/[a-z0-9.-]+\/[^\s]*$/i.test(p.sourceUrl)) out.push(`statement ${st.statementId}: source address is not an https URL`)
+    if (!p.provision.trim()) out.push(`statement ${st.statementId}: no section or title recorded`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.retrievedOn)) out.push(`statement ${st.statementId}: no retrieval date`)
+    if (p.status !== "VERIFIED-FROM-SOURCE" && p.status !== "UNVERIFIED") out.push(`statement ${st.statementId}: unknown verification status`)
+    if (p.status === "VERIFIED-FROM-SOURCE" && p.readAs !== "verbatim-source-text") out.push(`statement ${st.statementId}: marked verified although the verbatim source text was not read`)
+    if ((p.status === "VERIFIED-FROM-SOURCE") !== (st.verification === "verified")) out.push(`statement ${st.statementId}: verification flag and provenance status disagree`)
+    if (src && (p.status === "VERIFIED-FROM-SOURCE") !== (src.verification === "verified")) out.push(`statement ${st.statementId}: source verification and provenance status disagree`)
+  }
+  for (const p of provenance) if (!seen.has(p.statementId)) out.push(`provenance ${p.statementId} has no statement`)
+  return out
+}

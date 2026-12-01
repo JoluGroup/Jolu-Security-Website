@@ -51,9 +51,9 @@ export const PRIVACY_DRAFT_INPUTS: readonly DraftInput[] = deepFreeze(
 )
 
 /** Approvals the notice also needs, none given. PRV-01 names the authorised approver, PRV-02 attests the digest of the exact text. */
-export const PRIVACY_DRAFT_APPROVALS = deepFreeze([
-  { evidenceId: "PRV-01", label: "Named authorised approver (name and role)", status: "UNRESOLVED" as const },
-  { evidenceId: "PRV-02", label: "Approval record: reference, digest of the exact notice text, version", status: "UNRESOLVED" as const },
+export const PRIVACY_DRAFT_APPROVALS: readonly { evidenceId: string; label: string; status: "UNRESOLVED" | "RESOLVED" }[] = deepFreeze([
+  { evidenceId: "PRV-01", label: "Named authorised approver (name and role)", status: "UNRESOLVED" },
+  { evidenceId: "PRV-02", label: "Approval record: reference, digest of the exact notice text, version", status: "UNRESOLVED" },
 ])
 
 // Text of docs/privacy/privacy-notice-draft.md only. Nothing is added or reworded; a tests/privacy case pins it to that file.

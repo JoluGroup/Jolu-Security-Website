@@ -85,6 +85,10 @@ The enquiry handler validates every field on the server, limits request size and
 | P10 | Marketing use of enquiry details (expected: none) | - | Management |
 | P11 | Consent banner and analytics section, before any analytics activation | - | Management / legal |
 
+## Typed record (Release 05)
+
+The text above and the status of every input are mirrored as typed, server-only data in `lib/seo/privacy-draft.ts` (all inputs UNRESOLVED, each with its evidence id). The gate requires 14 inputs (PRV-11 to PRV-24; PRV-24 is the cookies, analytics and consent state, P11) plus PRV-01 (named authorised approver) and PRV-02 (approval of the exact text by digest). Until the notice is published, `/privacy` answers 404, the sitemap omits it, and the footer and enquiry form show no link to it (`lib/seo/privacy-notice.ts`).
+
 ## Route architecture (prepared, not built)
 
 When approved, the notice is published at `/privacy` as a static page linked from the footer and from the enquiry form's consent text. Adding the route is a frozen-file change (`app/` is protected) and must arrive in the same reviewed change as the approved text, with no `[[VERIFY` marker remaining.

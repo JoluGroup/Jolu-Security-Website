@@ -361,6 +361,10 @@ BAD.push(
   ["location: nairobi page mentions Migori", locw(W.NAIROBI, { sections: locSections("where", MIGORI_PARA.replace("Rongo", "Nairobi"), "OFF-NBO-01"), coverage: { serviceIds: [], areas: ["Migori County"], evidenceIds: ["OFF-NBO-10"] } }), /only the Rongo page may mention Migori/],
   ["location: nakuru page mentions Migori", locw(W.NAKURU, { sections: locSections("where", MIGORI_PARA.replace("Rongo", "Nakuru"), "OFF-NAK-01") }), /only the Rongo page may mention Migori/],
   ["location: rongo Migori mention in lowercase", locw(W.RONGO, { sections: locSections("where", MIGORI_PARA.replace("Migori", "migori"), "OFF-RON-01") }), /not in the verified coverage areas/],
+  ["location: nairobi manifest title names Migori", locw(W.NAIROBI, {}, (w) => { w.deps.manifest[0] = { ...w.deps.manifest[0], title: "Security in Migori County" } }), /only the Rongo page may mention Migori/],
+  ["location: nakuru manifest description names Migori", locw(W.NAKURU, {}, (w) => { w.deps.manifest[0] = { ...w.deps.manifest[0], description: "We also cover Migori County." } }), /only the Rongo page may mention Migori/],
+  ["location: nairobi verified coverage areas name Migori", locw(W.NAIROBI, { coverage: { serviceIds: [], areas: ["Testville Central", "Migori County"], evidenceIds: ["OFF-NBO-10"] } }), /only the Rongo page may mention Migori/],
+  ["location: rongo manifest title names Migori without verified coverage", locw(W.RONGO, { coverage: { serviceIds: [], areas: ["Rongo Town"], evidenceIds: ["OFF-RON-10"] } }, (w) => { w.deps.manifest[0] = { ...w.deps.manifest[0], title: "Security in Rongo and Migori County" } }), /not in the verified coverage areas/],
 )
 
 // ---- every canonical evidence id of every class page is load-bearing

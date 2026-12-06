@@ -177,6 +177,21 @@ describe("each missing or invalid piece of evidence refuses", () => {
     const migoriRong = L.locWorld("rongo", { sections: LOCATION_DRAFTS.rongo.sections.map((s) => ({ ...s, evidenceIds: s.evidenceIds })), areas: ["Kuria"] })
     assert.equal(publishes(migoriRong), false, "Kuria alone does not cover the Migori County wording")
   })
+  // Independent review finding F1: Migori must be refused on EVERY rendered or declared surface, not only in section text.
+  it("Migori in a manifest title, a manifest description or the coverage areas of any page other than Rongo refuses", () => {
+    for (const slug of ["nairobi", "nakuru"]) {
+      assert.equal(publishes(L.locWorld(slug)), true, `${slug} baseline`)
+      assert.equal(publishes(L.locWorld(slug, { title: "Security in Migori County" })), false, `${slug}: title`)
+      assert.equal(publishes(L.locWorld(slug, { description: "We also cover Migori County." })), false, `${slug}: description`)
+      assert.equal(publishes(L.locWorld(slug, { areas: ["Testville Central", "Migori County"] })), false, `${slug}: coverage areas`)
+    }
+  })
+  it("Rongo: Migori in the manifest title or description needs the Migori coverage area; coverage alone is permitted", () => {
+    assert.equal(publishes(L.locWorld("rongo", { title: "Security in Rongo and Migori County" })), true, "title with attested Migori coverage")
+    assert.equal(publishes(L.locWorld("rongo", { title: "Security in Rongo and Migori County", areas: ["Testville Central"] })), false, "title without coverage")
+    assert.equal(publishes(L.locWorld("rongo", { description: "Covering Migori County.", areas: ["Testville Central"] })), false, "description without coverage")
+    assert.equal(publishes(L.locWorld("rongo", { areas: ["Testville Central", "Migori County"] })), true, "coverage area with the prose that names it")
+  })
   it("Migori appears only in the Rongo section that cites OFF-RON-10, never on another page, in metadata, links or headings", () => {
     for (const d of LOCATION_DRAFT_LIST) {
       const hits = d.sections.filter((s) => /migori/i.test([s.heading, ...s.body].join(" ")))

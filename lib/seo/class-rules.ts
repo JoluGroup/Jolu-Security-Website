@@ -339,12 +339,17 @@ function privacyProblems(ctx: ClassCtx, res: ClassResult) {
 }
 
 function locationProblems(ctx: ClassCtx, res: ClassResult) {
-  const texts = allText(ctx.sections)
-  const mentions = texts.some((t) => /migori/i.test(t))
-  if (!mentions) return
-  if (ctx.slug !== "rongo") return void res.reasons.push("only the Rongo page may mention Migori")
+  // Migori County may appear ONLY as a coverage input on the Rongo page. Every rendered or declared surface is scanned: the section
+  // text, the manifest title and description (which become metadata) and the verified coverage areas.
   const areas = isObj(ctx.record.verifiedCoverage) && Array.isArray(ctx.record.verifiedCoverage.areas) ? ctx.record.verifiedCoverage.areas : []
-  if (!areas.some((a: unknown) => typeof a === "string" && /migori/i.test(a))) res.reasons.push("Migori County is mentioned but is not in the verified coverage areas of the Rongo page")
+  const rendered = [...allText(ctx.sections)]
+  if (ctx.entry && typeof ctx.entry.title === "string") rendered.push(ctx.entry.title)
+  if (ctx.entry && typeof ctx.entry.description === "string") rendered.push(ctx.entry.description)
+  const mentionsInText = rendered.some((t) => /migori/i.test(t))
+  const migoriInAreas = areas.some((a: unknown) => typeof a === "string" && /migori/i.test(a))
+  if (!mentionsInText && !migoriInAreas) return
+  if (ctx.slug !== "rongo") return void res.reasons.push("only the Rongo page may mention Migori")
+  if (mentionsInText && !migoriInAreas) res.reasons.push("Migori County is mentioned but is not in the verified coverage areas of the Rongo page")
 }
 
 // ---------------------------------------------------------------------------------------------------- entry point

@@ -1,0 +1,15 @@
+{
+  "schema": "jolu-management-answers/1",
+  "answers": [
+    { "questionId": "Q2", "answer": "YES" },
+    { "questionId": "Q3", "answer": "Primary 0700 000 001; secondary 0700 000 002" },
+    { "questionId": "Q4-R1", "service": "MG", "answer": "YES" },
+    { "questionId": "Q4-R1", "service": "cctv-installation", "answer": "NO" },
+    { "questionId": "Q4-R1", "service": "EF", "answer": "NOT APPLICABLE" },
+    { "questionId": "Q4-R1", "service": "EV", "answer": "REQUIRES VERIFICATION" },
+    { "questionId": "Q4-R1", "service": "K9", "answer": "maybe, we can try" },
+    { "questionId": "Q4-R1", "service": "AR", "answer": "" },
+    { "questionId": "Q5", "answer": "Nairobi and Nakuru are open. Eldoret and Kisumu are closed. Migori is covered from Rongo." },
+    { "questionId": "Q5-5", "answer": "NO" }
+  ]
+}

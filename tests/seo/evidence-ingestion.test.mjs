@@ -533,6 +533,7 @@ test("running ingestion and the CLI leaves the ledger, manifest and records byte
   assert.equal((await import("@/lib/seo/evidence-ledger")).EVIDENCE_LEDGER.length, 0)
 })
 
+// scripts/seo/frozen-files.mjs only NAMES the module in its protection pattern (it imports nothing from it), so it is excluded from the import scan
 test("no application module imports the ingestion module", async () => {
   const { readdirSync, statSync } = await import("node:fs")
   const hits = []
@@ -541,7 +542,7 @@ test("no application module imports the ingestion module", async () => {
       if (["node_modules", ".next", ".git", "tests", "docs"].includes(n)) continue
       const p = path.join(dir, n)
       if (statSync(p).isDirectory()) walk(p)
-      else if (/\.(ts|tsx|mjs|js)$/.test(n) && /evidence-ingestion/.test(readFileSync(p, "utf8")) && !p.endsWith("ingest-management-answers.mjs") && !p.endsWith("evidence-ingestion.ts")) hits.push(path.relative(root, p))
+      else if (/\.(ts|tsx|mjs|js)$/.test(n) && /evidence-ingestion/.test(readFileSync(p, "utf8")) && !p.endsWith("ingest-management-answers.mjs") && !p.endsWith("evidence-ingestion.ts") && !p.endsWith(path.join("scripts", "seo", "frozen-files.mjs"))) hits.push(path.relative(root, p))
     }
   }
   for (const d of ["app", "components", "lib", "scripts"]) if (existsSync(path.join(root, d))) walk(path.join(root, d))

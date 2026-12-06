@@ -37,7 +37,7 @@ export const PROTECTED = [
   /^next\.config\.[cm]?[jt]s$/,
   /^lib\/seo\/(page-models|evidence-ledger|publication-requirements|publication-manifest|publication-deps|publication-gate|page-records|page-resolve|page-json-ld|page-metadata|freeze|digest|text-policy|claim-scope|claim-classifier|evidence-monitor|release-gates)\.ts$/,
   // Release 05: the page-class registry and rules, the link and privacy predicates, canonical JSON, the layers and every per-class record file
-  /^lib\/seo\/(page-classes|class-rules|stable-json|links|privacy-notice|page-layers|route-architecture)\.ts$/,
+  /^lib\/seo\/(page-classes|class-rules|stable-json|links|privacy-notice|privacy-draft|insight-json-ld|insight-provenance|evidence-ingestion|page-layers|route-architecture)\.ts$/,
   /^lib\/seo\/records\//,
   /^components\/pages\//,
   /^scripts\/check-evidence-freshness\.mjs$/,

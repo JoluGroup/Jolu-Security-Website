@@ -8,11 +8,50 @@
 // is actually offered (SVC-xx-01) remains mandatory for every service page.
 import { deepFreeze } from "@/lib/seo/freeze"
 import type { LocationSlug, ServiceSlug } from "@/lib/seo/page-models"
+import { INDUSTRY_CODES, INDUSTRY_SLUGS, INSIGHT_CODES, INSIGHT_SLUGS } from "@/lib/seo/page-classes"
 import { CONTENT_COMMON, SERVICE_CONTENT_COMPANY, SERVICE_CONTENT_SUFFIXES } from "@/lib/seo/release-gates"
 import type { ServiceId } from "@/lib/services"
 
 const service = (code: string) => [...CONTENT_COMMON, ...SERVICE_CONTENT_SUFFIXES.map((n) => `SVC-${code}-${n}`), ...SERVICE_CONTENT_COMPANY] as const
 const office = (code: string) => [...CONTENT_COMMON, ...["01", "02", "05", "06", "07", "10"].map((n) => `OFF-${code}-${n}`)] as const
+
+/**
+ * Release 05 class evidence. Ids are class-specific only where no existing id fits (docs/seo/gate-architecture-r05.md):
+ *  - ABT-01 approved About facts sheet; ABT-02 compliance sign-off of the About copy (company scope).
+ *  - IND-<CODE>-01 which sector the company is entitled to describe and with which services; IND-<CODE>-02 compliance sign-off
+ *    (scope industry:<slug>). The services an industry page links to add their own SVC-xx-01 and CMP-05 at evaluation.
+ *  - INS-<CODE>-01 editorial and source review; INS-<CODE>-02 compliance sign-off; INS-<CODE>-10..99 one entry per statutory
+ *    source the article cites (scope insight:<slug>).
+ *  - PRV-01 authorised approver of the privacy notice; PRV-02 the approval record (reference, notice digest, version);
+ *    PRV-11..23 one entry per mandatory privacy input (company scope).
+ */
+const industry = (code: string) => [...CONTENT_COMMON, `IND-${code}-01`, `IND-${code}-02`] as const
+const insight = (code: string) => [...CONTENT_COMMON, `INS-${code}-01`, `INS-${code}-02`] as const
+
+/**
+ * Every input the privacy notice needs before it can be published, modelled from docs/privacy/privacy-notice-draft.md
+ * (unresolved inputs P1 to P5 and the other [[VERIFY]] markers). `evidenceId` is the ledger entry whose attested `value`
+ * resolves the input. Nothing here is a value: the table only says what must be supplied.
+ */
+export type PrivacyInputSpec = { id: string; evidenceId: string; label: string; draftRef: string }
+export const PRIVACY_REQUIRED_INPUTS: readonly PrivacyInputSpec[] = deepFreeze([
+  { id: "controller-identity", evidenceId: "PRV-11", label: "Data controller: registered legal name, registration number and postal address", draftRef: "P1" },
+  { id: "odpc-registration", evidenceId: "PRV-12", label: "Registration status with the Office of the Data Protection Commissioner, and the number if registered", draftRef: "P2" },
+  { id: "privacy-contact", evidenceId: "PRV-13", label: "Privacy contact and any appointed data protection officer", draftRef: "P3" },
+  { id: "mailbox-provider", evidenceId: "PRV-14", label: "Recipient mailbox for enquiries and the provider that hosts it", draftRef: "P4" },
+  { id: "mailbox-access-and-retention", evidenceId: "PRV-15", label: "Who can read enquiry mail, how long it is kept and when it is deleted", draftRef: "P4" },
+  { id: "legal-basis", evidenceId: "PRV-16", label: "Legal basis under the Data Protection Act, 2019 approved by counsel", draftRef: "P5" },
+  { id: "abuse-window-values", evidenceId: "PRV-17", label: "Rate-limit window values configured in production", draftRef: "draft: abuse protection" },
+  { id: "hosting-log-retention", evidenceId: "PRV-18", label: "Hosting platform log retention for the plan in use", draftRef: "draft: service logs" },
+  { id: "processor-regions", evidenceId: "PRV-19", label: "Regions and transfer safeguards for the hosting, email and database providers", draftRef: "draft: service providers" },
+  { id: "processor-terms", evidenceId: "PRV-20", label: "Whether data-processing terms are in place with each provider", draftRef: "draft: service providers" },
+  { id: "marketing-practice", evidenceId: "PRV-21", label: "Whether enquiry details are ever used for marketing", draftRef: "draft: why we use your information" },
+  { id: "data-subject-rights", evidenceId: "PRV-22", label: "Data subject rights, how to exercise them and the right to complain to the regulator", draftRef: "draft: your rights" },
+  { id: "effective-date-version", evidenceId: "PRV-23", label: "Effective date and version of the notice", draftRef: "draft: changes" },
+] as const)
+
+/** Roles an approver of the privacy notice may hold. PRV-01 must attest the approver's name and one of these roles. */
+export const PRIVACY_APPROVER_ROLES: readonly string[] = deepFreeze(["Director", "Data Protection Officer", "Legal counsel", "Chief Executive Officer"])
 
 export const REQUIRED_EVIDENCE = deepFreeze({
   "/services/manned-guarding": service("MG"),
@@ -25,6 +64,10 @@ export const REQUIRED_EVIDENCE = deepFreeze({
   "/locations/nairobi": office("NBO"),
   "/locations/nakuru": office("NAK"),
   "/locations/rongo": office("RON"),
+  "/about": [...CONTENT_COMMON, "ABT-01", "ABT-02"],
+  ...Object.fromEntries(INDUSTRY_SLUGS.map((slug) => [`/industries/${slug}`, industry(Object.entries(INDUSTRY_CODES).find(([, v]) => v === slug)![0])])),
+  ...Object.fromEntries(INSIGHT_SLUGS.map((slug) => [`/insights/${slug}`, insight(Object.entries(INSIGHT_CODES).find(([, v]) => v === slug)![0])])),
+  "/privacy": ["PRV-01", "PRV-02", ...PRIVACY_REQUIRED_INPUTS.map((i) => i.evidenceId)],
 } as const satisfies Record<string, readonly string[]>)
 
 /**
@@ -32,6 +75,7 @@ export const REQUIRED_EVIDENCE = deepFreeze({
  * (the office exists under that name) for a location page. Content sections cite it. Returns null for an unknown path.
  */
 export function primaryEvidence(publicPath: string): string | null {
+  if (publicPath === "/privacy") return "PRV-02"
   const list = Object.hasOwn(REQUIRED_EVIDENCE, publicPath) ? (REQUIRED_EVIDENCE as Record<string, readonly string[]>)[publicPath] : undefined
   return list?.[CONTENT_COMMON.length] ?? null
 }
@@ -88,6 +132,11 @@ export function expectedScope(id: unknown): string | null {
   if (o) return `office:${OFFICE_CODES[o[1] as keyof typeof OFFICE_CODES]}`
   const v = /^SVC-(MG|CC|EF|EV|K9|AR|VP)-\d{2}$/.exec(id)
   if (v) return `service:${SERVICE_CODES[v[1] as keyof typeof SERVICE_CODES]}`
+  if (/^(ABT|PRV)-\d{2}$/.test(id)) return "company"
+  const n = /^IND-(CON|COM|RES|HOS)-\d{2}$/.exec(id)
+  if (n) return `industry:${INDUSTRY_CODES[n[1] as keyof typeof INDUSTRY_CODES]}`
+  const i = /^INS-(HCS|VPL|CGH|CCI)-\d{2}$/.exec(id)
+  if (i) return `insight:${INSIGHT_CODES[i[1] as keyof typeof INSIGHT_CODES]}`
   return null
 }
 

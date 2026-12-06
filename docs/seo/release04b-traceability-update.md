@@ -34,13 +34,15 @@ Set A (files 1 and 2) is the authoritative source once supplied. The two SHA-256
 | --- | --- |
 | Total | 311 |
 | Deliberately unassigned ("near me" intents, KW-086, KW-087) | 2 |
-| Architecture implemented (live page, or gate + canonical route template + tests) | 272 |
+| Architecture implemented (live page, or gate + canonical route template + tests) | 288 |
 | Content implemented (live copy or a tested draft) | 259 |
 | Content published | 9 |
 | Content indexable | 9 |
 | Drafted but NOT published (the seven service drafts) | 250 |
-| No gate-backed architecture yet (industries and insights) | 37 |
+| No gate-backed architecture yet (planned-only industries and unrouted insights) | 21 |
 | External optimisation pending | all 311 (Search Console, Bing, indexation and ranking measurement are post-launch, `PLQ-01` to `PLQ-08`) |
+
+Release 05 (lane A) extended the gate and added canonical template routes for the three locations, four industries, four insights, /about and /privacy, which is why the architecture figure rose from 272 to 288 and the not-yet-supported figure fell from 37 to 21 (the educational and retail industries are planned only and have no route by decision). Nothing became published or indexable.
 
 Only the homepage keywords are public, indexable SEO coverage today. The seven service drafts are built and tested but are **not** public: no route file, empty manifest, empty evidence ledger. They are not counted as coverage.
 

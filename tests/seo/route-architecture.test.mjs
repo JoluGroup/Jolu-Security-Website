@@ -96,22 +96,25 @@ describe("status: only the homepage and the Blog placeholder are live; nothing p
     assert.deepEqual(table.filter((e) => e.status === "live" || e.status === "live-noindex").map((e) => e.path).sort(), LIVE_PAGES.map((p) => p.path).sort())
     assert.equal(table.find((e) => e.path === "/blog").status, "live-noindex")
   })
-  it("the seven services are built-unpublished; locations are gated; industries and /about have no gate support yet", () => {
-    for (const e of table.filter((e) => e.kind === "service")) assert.equal(e.status, "built-unpublished", e.path)
-    for (const e of table.filter((e) => e.kind === "location")) assert.equal(e.status, "planned-gated", e.path)
-    for (const e of table.filter((e) => e.kind === "industry")) assert.equal(e.status, "planned-no-gate-support", e.path)
-    assert.equal(table.find((e) => e.path === "/about").status, "planned-no-gate-support")
-    for (const e of table.filter((e) => e.kind === "insight")) assert.equal(e.status, "editorial-planned")
+  it("Release 05: every page of every supported class is built-unpublished; only educational and retail industries are planned-only", () => {
+    for (const e of table.filter((e) => e.kind === "service" || e.kind === "location" || e.kind === "about" || e.kind === "privacy")) assert.equal(e.status, "built-unpublished", e.path)
+    for (const e of table.filter((e) => e.kind === "industry")) assert.equal(e.status, ["/industries/educational", "/industries/retail"].includes(e.path) ? "planned-no-gate-support" : "built-unpublished", e.path)
+    for (const e of table.filter((e) => e.kind === "insight")) assert.equal(e.status, RA.SUPPORTED_ROUTES.includes(e.path) ? "built-unpublished" : "editorial-planned", e.path)
+    for (const p of ["/about", "/privacy"]) assert.equal(table.find((e) => e.path === p).status, "built-unpublished", p)
+    assert.equal(table.filter((e) => e.kind === "insight" && RA.SUPPORTED_ROUTES.includes(e.path)).length, 4)
   })
-  // Release 04B: a non-live path may have a route file only if it is one of the seven supported service routes (layer A),
-  // and then the gate keeps it unavailable (layer C) until it is manifested (layer B) and published.
-  it("non-live paths: only the seven supported service routes have a route file, and none is manifested or available", () => {
+  // Release 04B / 05: a non-live path may have a route file only if it is a supported route (layer A: the seven services, the
+  // three locations and the Release 05 classes), and then the gate keeps it unavailable (layer C) until it is manifested
+  // (layer B) and published.
+  it("non-live paths: only the supported routes have a route file, and none is manifested or available", () => {
     for (const e of table.filter((e) => e.status !== "live" && e.status !== "live-noindex")) {
       const exists = existsSync(path.join(ROOT, "app", e.path.slice(1), "page.tsx"))
-      assert.equal(exists, RA.SUPPORTED_SERVICE_ROUTES.includes(e.path), e.path)
+      assert.equal(exists, RA.SUPPORTED_ROUTES.includes(e.path), e.path)
       assert.deepEqual(RA.routeLayers(e.path), { path: e.path, routeSupported: exists, manifested: false, publiclyAvailable: false }, e.path)
     }
     assert.equal(RA.SUPPORTED_SERVICE_ROUTES.length, 7)
+    assert.equal(RA.SUPPORTED_ROUTES.length, 20)
+    assert.ok(!RA.SUPPORTED_ROUTES.some((p) => /migori|educational|retail/.test(p)))
   })
 })
 

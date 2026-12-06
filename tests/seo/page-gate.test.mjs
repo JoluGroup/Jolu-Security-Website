@@ -25,7 +25,8 @@ const read = (f) => readFileSync(path.join(ROOT, f), "utf8")
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")
 
 test("default: every record is unpublished; ledger, manifest and approvals are empty", () => {
-  assert.equal(ALL_PAGE_RECORDS.length, 10)
+  // Release 05: 10 service and location records + about + four industries + four insights + privacy
+  assert.equal(ALL_PAGE_RECORDS.length, 20)
   assert.equal(SERVICE_PAGE_RECORDS.length, 7)
   assert.equal(LOCATION_PAGE_RECORDS.length, 3)
   assert.equal(PUBLICATION_MANIFEST.length, 0)
@@ -42,7 +43,7 @@ test("default: every record is unpublished; ledger, manifest and approvals are e
   assert.deepEqual(gate.publishedPagePaths(), [])
   assert.deepEqual(gate.getPublishedNavLinks(), [])
   assert.ok(CLAIMS.every((c) => c.status === "needs-evidence"))
-  for (const f of ["lib/seo/page-records.ts", "lib/seo/evidence-ledger.ts", "lib/seo/publication-manifest.ts"]) assert.ok(!/status:\s*["']approved["']|VERIFIED|routeFile:\s*["']/.test(strip(read(f))), f)
+  for (const f of ["lib/seo/page-records.ts", "lib/seo/evidence-ledger.ts", "lib/seo/publication-manifest.ts", "lib/seo/records/about.ts", "lib/seo/records/industries.ts", "lib/seo/records/insights.ts", "lib/seo/records/privacy.ts", "lib/seo/records/factory.ts"]) assert.ok(!/status:\s*["']approved["']|VERIFIED|routeFile:\s*["']/.test(strip(read(f))), f)
 })
 
 test("registries are deeply frozen (F-11)", () => {
@@ -60,7 +61,7 @@ test("registries are deeply frozen (F-11)", () => {
 test("records and the canonical table agree with the planned pages and keyword registry", () => {
   const planned = PLANNED_PAGES.filter((p) => p.kind === "service" || p.kind === "location")
   assert.equal(planned.length, 10)
-  for (const r of ALL_PAGE_RECORDS) {
+  for (const r of [...SERVICE_PAGE_RECORDS, ...LOCATION_PAGE_RECORDS]) {
     assert.ok(planned.some((p) => p.path === r.plannedPath))
     assert.equal(r.plannedPath, `${r.publicPath}/`)
     assert.ok(resolvePlanned(r).primaryKeyword.length > 0)
@@ -195,7 +196,9 @@ test("every field the components render is a field the gate scans (F-06)", () =>
   // fields that carry visitor-visible text must be scanned by the gate (each has a rejection case in the shared table)
   assert.deepEqual([...rendered.nap].sort(), ["branchDesignation", "displayName", "locality", "streetAddress"])
   assert.deepEqual([...rendered.section].sort(), ["body", "heading", "id"])
-  const allowedPage = new Set(["kind", "serviceId", "sections", "nap", "verifiedCoverage"])
+  // classData: read only for its `links` (paths, rendered through InternalLinks with registry labels and only when the target is published);
+  // the gate validates every link against the planned-page registry (lib/seo/class-rules.ts linkProblems).
+  const allowedPage = new Set(["kind", "serviceId", "sections", "nap", "verifiedCoverage", "classData"])
   for (const k of rendered.page) assert.ok(allowedPage.has(k), `components read an unreviewed field: page.${k}`)
   const names = W.runCases(gate).map((r) => r.name)
   for (const needle of ["section heading", "NAP name", "NAP designation", "NAP address", "area text"]) assert.ok(names.some((n) => n.includes(needle)), needle)
@@ -211,14 +214,20 @@ test("sitemap and robots are unchanged; the sitemap never breaks and lists no ne
 
 // Release 04B: the seven service routes exist as the canonical gated template only (no location route yet, no dynamic route),
 // and ONLY those template files may import the gated renderer. Route-to-manifest checks live in manifest-routes.test.mjs.
-test("service routes are canonical gated templates only; no location route; no dynamic route; manifest still empty", async () => {
+test("every route of every class is the canonical gated template; no dynamic route; manifest still empty", async () => {
   const R = await import("../helpers/manifest-routes.mjs")
-  assert.ok(!existsSync(path.join(ROOT, "app/locations")))
   assert.equal(PUBLICATION_MANIFEST.length, 0)
-  const slugs = { service: gate.knownSlugs("service"), location: gate.knownSlugs("location") }
+  const slugs = Object.fromEntries(["service", "location", "about", "industry", "insight", "privacy"].map((k) => [k, gate.knownSlugs(k)]))
   const v = R.verifyRouteTemplates(ROOT, slugs)
   assert.deepEqual(v.problems, [])
-  assert.deepEqual(v.files.sort(), slugs.service.map((s) => `app/services/${s}/page.tsx`).sort())
+  // Release 05: every class has its static template routes; educational and retail industries have none
+  const expected = [
+    ...slugs.service.map((s) => `app/services/${s}/page.tsx`), ...slugs.location.map((s) => `app/locations/${s}/page.tsx`),
+    ...slugs.industry.map((s) => `app/industries/${s}/page.tsx`), ...slugs.insight.map((s) => `app/insights/${s}/page.tsx`),
+    "app/about/page.tsx", "app/privacy/page.tsx",
+  ]
+  assert.deepEqual(v.files.sort(), expected.sort())
+  assert.ok(!existsSync(path.join(ROOT, "app/industries/educational")) && !existsSync(path.join(ROOT, "app/industries/retail")))
   const routes = []
   const walk = (d) => { for (const n of readdirSync(d)) { const p = path.join(d, n); if (statSync(p).isDirectory()) walk(p); else routes.push(p) } }
   walk(path.join(ROOT, "app"))
@@ -251,7 +260,7 @@ test("no runtime switch or clock: the gate reads no environment, request, clock 
 test("components are server components with no invented claims, testimonials, badges, statistics or HTML injection", () => {
   const dir = path.join(ROOT, "components/pages")
   const files = readdirSync(dir)
-  assert.equal(files.length, 7)
+  assert.equal(files.length, 8) // Release 05 adds class-page.tsx
   for (const f of files) {
     const src = readFileSync(path.join(dir, f), "utf8")
     assert.ok(!/["']use client["']/.test(src), `${f} must be a server component`)

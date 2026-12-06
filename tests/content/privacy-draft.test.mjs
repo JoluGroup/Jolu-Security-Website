@@ -13,8 +13,12 @@ test("the draft is flagged as unpublished and its open inputs are explicit", () 
   for (const p of ["P1", "P5", "P11"]) assert.ok(draft.includes(`| ${p} |`), p)
 })
 
-test("no privacy route exists while the draft has unresolved inputs, and no app file serves draft text", () => {
-  assert.ok(!existsSync(path.join(ROOT, "app/privacy")))
+test("no privacy route is published while the draft has unresolved inputs, and no app file serves draft text", async () => {
+  // Release 05: /privacy is a route-capable gated page. A route folder may exist only as the single gated page.tsx, and the
+  // notice must not be published while the gate has no approved record (the draft text itself is scanned below).
+  if (existsSync(path.join(ROOT, "app/privacy"))) assert.deepEqual(readdirSync(path.join(ROOT, "app/privacy")), ["page.tsx"])
+  const { isPrivacyNoticePublished } = await import("@/lib/seo/privacy-notice")
+  assert.equal(isPrivacyNoticePublished(), false)
   const walk = (d) => readdirSync(d).flatMap((n) => { const p = path.join(d, n); return statSync(p).isDirectory() ? walk(p) : [p] })
   for (const f of walk(path.join(ROOT, "app")).filter((f) => /\.(tsx?|mdx?)$/.test(f))) assert.ok(!/\[\[VERIFY|privacy-notice-draft/.test(readFileSync(f, "utf8")), f)
 })

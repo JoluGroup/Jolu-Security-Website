@@ -1,7 +1,7 @@
 // Synthetic "fully approved" worlds and the table of cases the publication gate must accept or reject.
 // Shared by the behaviour tests and the automated mutation tests, so both exercise the same production code paths.
 // NOTHING here is imported by application code; no real page is approved.
-const { SERVICE_PAGE_RECORDS, LOCATION_PAGE_RECORDS, ALL_PAGE_RECORDS } = await import("@/lib/seo/page-records")
+const { SERVICE_PAGE_RECORDS, LOCATION_PAGE_RECORDS, SERVICE_AND_LOCATION_RECORDS: ALL_PAGE_RECORDS } = await import("@/lib/seo/page-records") // the ten Release 04 pages; Release 05 classes have their own worlds (tests/helpers/class-world.mjs)
 const { REQUIRED_EVIDENCE, LOCATION_IDENTITY, expectedScope, primaryEvidence } = await import("@/lib/seo/publication-requirements")
 const { contentDigest } = await import("@/lib/seo/publication-gate")
 const { CLAIMS } = await import("@/lib/claims")

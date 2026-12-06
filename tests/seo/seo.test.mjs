@@ -20,6 +20,7 @@ const { SERVICES } = await import("@/lib/services")
 const ROOT = path.resolve(import.meta.dirname, "../..")
 const SITE = "https://jolusecurity.com"
 
+const R05 = await import("../helpers/manifest-routes.mjs")
 const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1")
 function publicSourceFiles() {
   const files = []
@@ -218,17 +219,19 @@ describe("structured data", () => {
 })
 
 describe("planned pages stay unpublished and metric-free", () => {
-  // Release 04B: a planned SERVICE page may have a route directory, holding only the canonical gated template (which answers
-  // 404 until the gate publishes the page). Every other planned page still has no route directory.
-  it("no planned page is live or in the sitemap; only the seven service routes exist, each the canonical gated template", async () => {
+  // Release 04B / 05: a planned page of a supported class (service, location, industry) may have a route directory, holding only
+  // the canonical gated template (which answers 404 until the gate publishes the page). Planned-only pages (the educational and
+  // retail industries) still have no route directory.
+  it("no planned page is live or in the sitemap; supported routes are each the canonical gated template; planned-only pages have no route", async () => {
     const R = await import("../helpers/manifest-routes.mjs")
     const live = new Set(LIVE_PAGES.map((p) => p.path))
     const inSitemap = new Set(sitemap().map((e) => new URL(e.url).pathname))
     for (const page of PLANNED_PAGES) {
       assert.equal(live.has(page.path), false, page.path)
       assert.equal(inSitemap.has(page.path), false, page.path)
-      const m = /^\/services\/([a-z0-9-]+)\/$/.exec(page.path)
-      if (m) assert.equal(readFileSync(path.join(ROOT, "app/services", m[1], "page.tsx"), "utf8"), R.goodRoute("service", m[1]), page.path)
+      const m = /^\/(services|locations|industries)\/([a-z0-9-]+)\/$/.exec(page.path)
+      const supported = m && !["/industries/educational/", "/industries/retail/"].includes(page.path)
+      if (supported) assert.equal(readFileSync(path.join(ROOT, "app", m[1], m[2], "page.tsx"), "utf8"), R.goodRoute({ services: "service", locations: "location", industries: "industry" }[m[1]], m[2]), page.path)
       else assert.throws(() => statSync(path.join(ROOT, "app", page.path)), undefined, `unexpected route directory for ${page.path}`)
     }
   })
@@ -279,8 +282,14 @@ describe("no unsupported claims in anything search engines or visitors see from 
     }
     const hits = []
     for (const file of files) {
-      const found = claimsIn(stripComments(readFileSync(file, "utf8")))
-      if (found.length) hits.push(`${path.relative(ROOT, file)}: ${found.join(" ")}`)
+      // A route file that equals the canonical template for its folder is scanned with its slug literal neutralised: the slug of
+      // a planned URL (for example "...-psra-licence") is a path, not copy, and the file is pinned byte for byte elsewhere.
+      let src = stripComments(readFileSync(file, "utf8"))
+      const rel = path.relative(ROOT, file).split(path.sep).join("/")
+      const cls = /^app\/.*\/page\.tsx$/.test(rel) ? R05.classOfPublicPath(`/${rel.slice(4, -"/page.tsx".length)}`) : null
+      if (cls && readFileSync(file, "utf8") === R05.goodRoute(cls.kind, cls.slug)) src = src.replaceAll(cls.slug, "slug")
+      const found = claimsIn(src)
+      if (found.length) hits.push(`${rel}: ${found.join(" ")}`)
     }
     assert.deepEqual(hits, [])
   })

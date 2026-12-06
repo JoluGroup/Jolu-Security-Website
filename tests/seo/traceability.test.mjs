@@ -27,7 +27,7 @@ test("the document states exactly the computed figures", () => {
   row("Content published", t.contentPublished)
   row("Content indexable", t.contentIndexable)
   row("Drafted but NOT published (the seven service drafts)", t.draftedNotPublished)
-  row("No gate-backed architecture yet (industries and insights)", t.noArchitectureYet)
+  row("No gate-backed architecture yet (planned-only industries and unrouted insights)", t.noArchitectureYet)
   assert.ok(doc.includes(`Pricing-intent keywords: ${t.pricingIntent}.`))
   assert.ok(doc.includes(`with no figures: ${t.pricingEducational} (`))
 })

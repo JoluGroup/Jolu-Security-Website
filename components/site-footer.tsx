@@ -4,6 +4,7 @@ import { BrandLogo } from "@/components/brand-logo"
 import { OfficeList } from "@/components/office-list"
 import { getApprovedOffices } from "@/lib/offices"
 import { INDUSTRIES, SERVICES } from "@/lib/services"
+import { privacyNoticeHref } from "@/lib/seo/privacy-notice"
 import { siteConfig } from "@/lib/site-config"
 
 async function CurrentYear() {
@@ -15,6 +16,8 @@ async function CurrentYear() {
 export function SiteFooter() {
   const { contact } = siteConfig
   const hasOffices = getApprovedOffices().length > 0
+  // The notice is linked only while the gate publishes it; otherwise the footer shows no privacy link and no wording about one.
+  const privacyHref = privacyNoticeHref()
   return (
     <footer className="border-t border-border pb-24 md:pb-0">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:grid-cols-2 md:grid-cols-12 md:gap-8 lg:px-8">
@@ -87,6 +90,11 @@ export function SiteFooter() {
           <p>
             © <CurrentYear /> {siteConfig.name}
           </p>
+          {privacyHref && (
+            <a href={privacyHref} className="inline-flex min-h-11 items-center uppercase tracking-[0.2em] text-foreground/80 hover:text-foreground">
+              Privacy notice
+            </a>
+          )}
           <a href="#main" className="group flex min-h-11 items-center gap-2 uppercase tracking-[0.2em] text-foreground/80 hover:text-foreground">
             Back to top
             <ArrowUp className="size-3.5 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none" aria-hidden="true" />

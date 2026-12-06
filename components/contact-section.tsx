@@ -6,6 +6,7 @@ import { OfficeList } from "@/components/office-list"
 import { getApprovedOffices } from "@/lib/offices"
 import { Eyebrow, SectionTitle } from "@/components/section-heading"
 import { clearedDocuments } from "@/lib/document-library"
+import { privacyNoticeHref } from "@/lib/seo/privacy-notice"
 import { siteConfig, whatsappLink } from "@/lib/site-config"
 
 export function ContactSection() {
@@ -81,7 +82,7 @@ export function ContactSection() {
         <div className="md:col-span-6 md:col-start-7">
           <div className="relative border border-border bg-background p-5 sm:p-8">
             <span className="absolute -top-px left-0 h-px w-16 bg-primary" aria-hidden="true" />
-            <EnquiryForm />
+            <EnquiryForm privacyHref={privacyNoticeHref()} />
           </div>
         </div>
       </div>

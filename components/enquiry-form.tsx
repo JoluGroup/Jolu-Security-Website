@@ -59,7 +59,8 @@ function ServiceFromUrl({ onService }: { onService: (id: string) => void }) {
   return null
 }
 
-export function EnquiryForm() {
+/** `privacyHref` comes from the server (privacyNoticeHref()): the notice path while the gate publishes it, null otherwise. The form never hardcodes it. */
+export function EnquiryForm({ privacyHref = null }: { privacyHref?: string | null } = {}) {
   const [values, setValues] = useState<Values>(EMPTY)
   const [honeypot, setHoneypot] = useState("")
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -245,7 +246,7 @@ export function EnquiryForm() {
         <input id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} type="text" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
       </div>
 
-      {/* TODO(jolu): the company must supply the data controller name and the retention period for this notice. */}
+      {/* The privacy notice is linked only when privacyHref is set (the notice is published). Until then no link and no promise about retention or other uses is shown. */}
       <div className="flex flex-col gap-2">
         <div className="flex items-start gap-3">
           <input
@@ -263,7 +264,16 @@ export function EnquiryForm() {
           </label>
         </div>
         <p id="consent-notice" className="pl-9 text-sm leading-relaxed text-muted-foreground">
-          We collect your name, phone, email, location and the details you write here. They are sent to {siteConfig.name} by email and used only to respond to this enquiry.
+          We collect your name, phone, email, location and the details you write here. They are sent to {siteConfig.name} by email so that we can respond to this enquiry.
+          {privacyHref && (
+            <>
+              {" "}
+              <a href={privacyHref} className="underline underline-offset-4 hover:text-foreground">
+                Read the privacy notice
+              </a>
+              .
+            </>
+          )}
         </p>
         {errors.consent && (
           <p id="consent-error" className="pl-9 text-sm text-red-400">

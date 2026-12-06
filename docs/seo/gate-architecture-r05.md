@@ -22,7 +22,7 @@ A page is judged on six independent facts (`pageLayers(path)` in `lib/seo/page-l
 | about | /about | sectionSubjects, facts, sources, statements, links | ABT-01, ABT-02, ABT-10+ (sources) |
 | industry | /industries/construction, commercial, residential, hospitality | linkedServices, facts, links | IND-<CODE>-01, -02 |
 | insight | four insight slugs | sources, statements, links | INS-<CODE>-01, -02, -10+ (sources) |
-| privacy | /privacy | 13 inputs, noticeVersion, effectiveOn, approverRole | PRV-01 (approver), PRV-02 (approval record), PRV-11..23 (inputs) |
+| privacy | /privacy | 14 inputs, noticeVersion, effectiveOn, approverRole | PRV-01 (approver), PRV-02 (approval record), PRV-11..24 (inputs) |
 | location | /locations/nairobi, nakuru, rongo | unchanged | unchanged |
 
 Rules live in `lib/seo/class-rules.ts` (a leaf module called from `evaluate()`): company facts must be bound to verified evidence by category, statutory sentences must sit inside a statement bound to a verified authoritative source, links come only from class data, no URLs or placeholder markers in text, the compliance reviewer differs from the editorial reviewer. Licence, PSRA, registration and compliance nouns are neutral topic words only in statutory sections, insights and the privacy notice (length-preserving neutralisation); adjectival claims, pricing and the rest of the claim scan still apply.

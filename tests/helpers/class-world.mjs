@@ -59,6 +59,7 @@ const PRIVACY_VALUES = {
   "marketing-practice": "enquiry details are not used for marketing",
   "data-subject-rights": "people may ask to see, correct or delete their details and may complain to the regulator",
   "effective-date-version": "Version 1.0 effective 2026-11-18",
+  "cookies-analytics-state": "the website sets no cookies and runs no analytics",
 }
 const PRIVACY_PARAS = [
   (v) => `This website is operated by ${v["controller-identity"]}, and the notice below describes how the website handles an enquiry that a visitor sends.`,
@@ -69,6 +70,7 @@ const PRIVACY_PARAS = [
   (v) => `Where the details are processed, ${v["processor-regions"]}, and ${v["processor-terms"]} so that handling stays within what this notice says.`,
   (v) => `On other uses, ${v["marketing-practice"]}, and on visitor rights ${v["data-subject-rights"]} using the contact given above in this notice.`,
   (v) => `This notice is ${v["effective-date-version"]}, and a changed version replaces it only after the same approval steps have been completed again.`,
+  (v) => `On cookies and measurement, ${v["cookies-analytics-state"]}, and any change to that position is made only through a new version of this notice.`,
 ]
 
 /** Builds the approved fixture for a class page. Options tweak the content; the caller then calls finalize(). */

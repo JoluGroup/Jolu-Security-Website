@@ -34,7 +34,7 @@ test("default: every record is unpublished; ledger, manifest and approvals are e
   for (const r of ALL_PAGE_RECORDS) {
     assert.equal(r.status, "unpublished", r.publicPath)
     assert.equal(r.approval, null)
-    if (r.kind !== "about" && r.kind !== "industry") assert.equal(r.sections.length, 0) // about and industry hold server-only drafts (r05-ind)
+    if (!["about", "industry", "insight"].includes(r.kind)) assert.equal(r.sections.length, 0) // about, industry and insight hold server-only UNPUBLISHED drafts (r05 lanes)
     assert.equal(gate.evaluatePublication(r).published, false, r.publicPath)
     assert.equal(gate.publishRecord(r), null)
   }

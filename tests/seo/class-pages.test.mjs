@@ -110,8 +110,8 @@ describe("the real registries: every route of every class is a genuine 404", () 
       assert.equal(r.status, "unpublished", r.publicPath)
       assert.equal(r.approval, null, r.publicPath)
       assert.equal(G.evaluatePublication(r).published, false, r.publicPath)
-      // about and industry hold server-only DRAFTS (r05-ind); insight and privacy are still empty placeholders
-      if (["insight", "privacy"].includes(r.kind)) {
+      // about, industry and insight hold server-only DRAFTS (r05 lanes); only privacy is still an empty placeholder (its draft lives in lib/seo/privacy-draft.ts)
+      if (r.kind === "privacy") {
         assert.equal(r.sections.length, 0, r.publicPath)
         assert.equal(r.classData, null, r.publicPath)
       }

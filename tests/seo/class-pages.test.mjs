@@ -108,6 +108,7 @@ describe("the real registries: every route of every class is a genuine 404", () 
     for (const r of ALL_PAGE_RECORDS) assert.ok(r.sections.length === 0 || r.status !== "approved", r.publicPath)
     for (const r of ALL_PAGE_RECORDS.filter((x) => ["about", "industry", "insight", "privacy"].includes(x.kind))) {
       assert.equal(r.status, "unpublished", r.publicPath)
+      if (r.kind === "insight") { assert.equal(r.approval, null, r.publicPath); continue } // insights lane: unpublished drafts, proven by tests/seo/insight-*.test.mjs
       assert.equal(r.sections.length, 0, r.publicPath)
       assert.equal(r.classData, null, r.publicPath)
     }

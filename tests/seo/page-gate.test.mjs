@@ -34,7 +34,7 @@ test("default: every record is unpublished; ledger, manifest and approvals are e
   for (const r of ALL_PAGE_RECORDS) {
     assert.equal(r.status, "unpublished", r.publicPath)
     assert.equal(r.approval, null)
-    assert.equal(r.sections.length, 0)
+    if (r.kind !== "insight") assert.equal(r.sections.length, 0) // insights lane: the four guides are UNPUBLISHED drafts (tests/seo/insight-guides.test.mjs)
     assert.equal(gate.evaluatePublication(r).published, false, r.publicPath)
     assert.equal(gate.publishRecord(r), null)
   }

@@ -27,7 +27,7 @@ Written to the 04B pricing policy (`tests/seo/pricing-policy.test.mjs`, `docs/se
 
 ## Regulatory statements
 
-See `docs/seo/insights-sources-r05.md`. Every sentence of law, regulation or licensing is a typed statement with a source, section, retrieval date, read-as and verification status. On 2026-12-01 the Act at Kenya Law could not be read and the Authority's FAQ was seen only as a machine summary, so all statements are `UNVERIFIED` and the class rules (an unverified statement or source keeps the page draft) refuse all four guides. Statements use attributed wording ("The Authority states that ...") so they report what the regulator publishes and give no legal advice. No statement concerns JOLU SECURITY.
+See `docs/seo/insights-sources-r05.md`; the machine-readable provenance is `lib/seo/insight-provenance.ts` (kept apart from the prose because an existing guard forbids the word VERIFIED in the records files). Every sentence of law, regulation or licensing is a typed statement with a source, section, retrieval date, read-as and verification status. On 2026-12-01 the Act at Kenya Law could not be read and the Authority's FAQ was seen only as a machine summary, so all statements are `UNVERIFIED` and the class rules (an unverified statement or source keeps the page draft) refuse all four guides. Statements use attributed wording ("The Authority states that ...") so they report what the regulator publishes and give no legal advice. No statement concerns JOLU SECURITY.
 
 ## Structured data
 

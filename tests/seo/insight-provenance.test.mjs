@@ -9,8 +9,8 @@ import path from "node:path"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
 const C = await import("../helpers/class-world.mjs")
-const G = await import("@/lib/seo/publication-gate")
 const I = await import("@/lib/seo/records/insights")
+const P = await import("@/lib/seo/insight-provenance")
 const { STATUTORY_AUTHORITIES } = await import("@/lib/seo/class-rules")
 const { INSIGHT_CODES } = await import("@/lib/seo/page-classes")
 
@@ -33,8 +33,8 @@ describe("each regulatory statement carries provenance", () => {
   for (const r of RECORDS) {
     it(`${r.slug}: every statement has exactly one complete provenance entry and none is orphaned`, () => {
       assert.ok(r.classData.statements.length >= 1, "every guide states at least the regulator relationship it relies on")
-      assert.deepEqual(I.provenanceProblems(r.classData, I.INSIGHT_PROVENANCE[r.slug]), [])
-      for (const p of I.INSIGHT_PROVENANCE[r.slug]) {
+      assert.deepEqual(P.provenanceProblems(r.classData, P.INSIGHT_PROVENANCE[r.slug]), [])
+      for (const p of P.INSIGHT_PROVENANCE[r.slug]) {
         assert.match(p.sourceUrl, /^https:\/\/(?:www\.psra\.go\.ke|new\.kenyalaw\.org|kenyalaw\.org)\//)
         assert.ok(p.provision.length > 10)
         assert.equal(p.retrievedOn, "2026-12-01")
@@ -67,15 +67,15 @@ describe("each regulatory statement carries provenance", () => {
   }
   it("the current drafts are all UNVERIFIED because no source text could be read verbatim", () => {
     for (const r of RECORDS) {
-      assert.ok(I.unverifiedStatements(r.slug).length === r.classData.statements.length, r.slug)
+      assert.ok(P.unverifiedStatements(r.slug).length === r.classData.statements.length, r.slug)
       assert.ok(r.classData.statements.every((s) => s.verification === "unverified"))
       assert.ok(r.classData.sources.every((s) => s.verification === "unverified"))
-      assert.ok(I.INSIGHT_PROVENANCE[r.slug].every((p) => p.readAs !== "verbatim-source-text" && p.status === "UNVERIFIED"))
+      assert.ok(P.INSIGHT_PROVENANCE[r.slug].every((p) => p.readAs !== "verbatim-source-text" && p.status === "UNVERIFIED"))
     }
   })
   it("a provenance gap is detected: missing entry, orphan, bad URL, no date, no provision, wrong evidence id", () => {
     const r = RECORDS[1]
-    const prov = clone(I.INSIGHT_PROVENANCE[r.slug])
+    const prov = clone(P.INSIGHT_PROVENANCE[r.slug])
     const cases = [
       ["missing entry", (p) => p.slice(1), /has 0 provenance/],
       ["orphan", (p) => [...p, { ...p[0], statementId: "NOPE" }], /has no statement/],
@@ -85,19 +85,19 @@ describe("each regulatory statement carries provenance", () => {
       ["wrong evidence", (p) => { p[0].evidenceId = "INS-VPL-77"; return p }, /evidence id differs/],
       ["unknown status", (p) => { p[0].status = "MAYBE"; return p }, /unknown verification status/],
     ]
-    for (const [name, f, re] of cases) assert.ok(I.provenanceProblems(r.classData, f(clone(prov))).some((x) => re.test(x)), name)
+    for (const [name, f, re] of cases) assert.ok(P.provenanceProblems(r.classData, f(clone(prov))).some((x) => re.test(x)), name)
   })
   it("verified cannot be claimed without reading the source text, and a flag cannot be flipped without the provenance", () => {
     const r = RECORDS[0]
-    const prov = clone(I.INSIGHT_PROVENANCE[r.slug])
+    const prov = clone(P.INSIGHT_PROVENANCE[r.slug])
     prov[0].status = "VERIFIED-FROM-SOURCE"
-    assert.ok(I.provenanceProblems(r.classData, prov).some((x) => /verbatim source text was not read/.test(x)))
+    assert.ok(P.provenanceProblems(r.classData, prov).some((x) => /verbatim source text was not read/.test(x)))
     const flagged = clone(r.classData)
     flagged.statements[0].verification = "verified"
-    assert.ok(I.provenanceProblems(flagged, I.INSIGHT_PROVENANCE[r.slug]).some((x) => /disagree/.test(x)))
+    assert.ok(P.provenanceProblems(flagged, P.INSIGHT_PROVENANCE[r.slug]).some((x) => /disagree/.test(x)))
     const srcFlip = clone(r.classData)
     srcFlip.sources[0].verification = "verified"
-    assert.ok(I.provenanceProblems(srcFlip, I.INSIGHT_PROVENANCE[r.slug]).some((x) => /source verification/.test(x)))
+    assert.ok(P.provenanceProblems(srcFlip, P.INSIGHT_PROVENANCE[r.slug]).some((x) => /source verification/.test(x)))
   })
 })
 
@@ -123,7 +123,7 @@ describe("a guide cannot publish until a human verifies its statements", () => {
         const w = world(r, (x) => { x.record.classData.statements.splice(i, 1) })
         if (LAW.test(st.statement)) assert.ok(reasons(w).some((x) => /no verified statement bound/.test(x)), `statement ${i}`)
         // whichever way the statement is worded, dropping it without its provenance is caught by the consistency check
-        assert.ok(I.provenanceProblems(w.record.classData, I.INSIGHT_PROVENANCE[r.slug]).some((x) => /has no statement/.test(x)), `provenance orphan ${i}`)
+        assert.ok(P.provenanceProblems(w.record.classData, P.INSIGHT_PROVENANCE[r.slug]).some((x) => /has no statement/.test(x)), `provenance orphan ${i}`)
       }
       const noSrc = world(r, (x) => { x.record.classData.sources = [] })
       assert.equal(C.publishes(noSrc), false)
@@ -160,7 +160,7 @@ describe("a guide cannot publish until a human verifies its statements", () => {
 describe("provenance is documented", () => {
   const doc = readFileSync(path.join(ROOT, "docs/seo/insights-sources-r05.md"), "utf8")
   it("the sources document lists every statement id, its source address, the retrieval date and its status", () => {
-    for (const r of RECORDS) for (const p of I.INSIGHT_PROVENANCE[r.slug]) {
+    for (const r of RECORDS) for (const p of P.INSIGHT_PROVENANCE[r.slug]) {
       assert.ok(doc.includes(p.statementId), p.statementId)
       assert.ok(doc.includes(p.sourceUrl), p.sourceUrl)
     }

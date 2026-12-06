@@ -14,7 +14,7 @@ export function faqPairs(sections: readonly JsonLdSection[]): { question: string
   return sections.filter((s) => FAQ_SECTION_ID.test(s.id)).map((s) => ({ question: s.heading, answer: s.body.join(" ") }))
 }
 
-export function buildInsightJsonLd(args: { url: string; sections: readonly JsonLdSection[]; title: string; description: string; websiteId: string; organizationId: string }) {
+export function buildInsightJsonLd(args: { url: string; sections: readonly JsonLdSection[]; title: string; description: string; websiteId: string; organizationId: string }): Record<string, unknown> | null {
   const { url, sections, title, description, websiteId, organizationId } = args
   const faq = faqPairs(sections)
   if (faq.length === 0) return null
@@ -41,5 +41,5 @@ export function buildInsightJsonLd(args: { url: string; sections: readonly JsonL
         mainEntity: faq.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
       },
     ],
-  } as const
+  }
 }

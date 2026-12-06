@@ -13,7 +13,6 @@ const { SERVICES } = await import("@/lib/services")
 const { REQUIRED_EVIDENCE } = await import("@/lib/seo/publication-requirements")
 const { buildPageJsonLd } = await import("@/lib/seo/page-json-ld")
 
-const TEXT = W.textOf(ABOUT_SECTIONS)
 const reasonsOf = (w) => C.evalWorld(w).reasons
 const body = (id) => ABOUT_SECTIONS.find((s) => s.id === id).body
 

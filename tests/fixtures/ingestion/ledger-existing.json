@@ -1,0 +1,5 @@
+[
+  { "id": "SVC-MG-01", "status": "VERIFIED", "attested": { "scope": "manned guarding" }, "revokedOn": null, "supersededBy": null },
+  { "id": "COM-05", "status": "VERIFIED", "attested": { "primaryPhone": "0700 000 001" }, "revokedOn": null, "supersededBy": null },
+  { "id": "SVC-CC-01", "status": "NOT APPLICABLE", "attested": null, "revokedOn": null, "supersededBy": null }
+]

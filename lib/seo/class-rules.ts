@@ -13,8 +13,8 @@
 //              make claims about JOLU SECURITY. Cost-education wording stays under the 04B pricing policy (generic gate).
 //   privacy    all mandatory inputs resolved and attested, no placeholder marker anywhere, a named authorised approver,
 //              approval of the EXACT notice text (digest) and a verifiable approval reference.
-//   location   the single Rongo page may address Migori County only where its verified coverage says so; no other location
-//              page may mention Migori at all.
+//   location   the single Rongo page may address Migori County only where its verified coverage says so; no OTHER page of ANY class
+//              (service, location, about, industry, insight, privacy) may mention Migori on any rendered or declared surface.
 import { sha256Hex } from "@/lib/seo/digest"
 import { PAGE_CLASSES, classRoutePaths, kindOfPath } from "@/lib/seo/page-classes"
 import type { PageKind } from "@/lib/seo/page-models"
@@ -338,17 +338,35 @@ function privacyProblems(ctx: ClassCtx, res: ClassResult) {
   if (isObj(evd) && typeof evd.value === "string" && (!evd.value.includes(String(cd.noticeVersion)) || !evd.value.includes(String(cd.effectiveOn)))) res.reasons.push("the effective date and version input does not state this version and date")
 }
 
-function locationProblems(ctx: ClassCtx, res: ClassResult) {
-  // Migori County may appear ONLY as a coverage input on the Rongo page. Every rendered or declared surface is scanned: the section
-  // text, the manifest title and description (which become metadata) and the verified coverage areas.
-  const areas = isObj(ctx.record.verifiedCoverage) && Array.isArray(ctx.record.verifiedCoverage.areas) ? ctx.record.verifiedCoverage.areas : []
-  const rendered = [...allText(ctx.sections)]
-  if (ctx.entry && typeof ctx.entry.title === "string") rendered.push(ctx.entry.title)
-  if (ctx.entry && typeof ctx.entry.description === "string") rendered.push(ctx.entry.description)
-  const mentionsInText = rendered.some((t) => /migori/i.test(t))
+/** Every string reachable inside a value (depth-limited, cycle-safe), so a rendered or declared field cannot hide Migori in a nested class-data object. */
+function stringsIn(v: unknown, out: string[] = [], depth = 0): string[] {
+  if (typeof v === "string") out.push(v)
+  else if (depth < 8 && Array.isArray(v)) for (const x of v) stringsIn(x, out, depth + 1)
+  else if (depth < 8 && isObj(v)) for (const x of Object.values(v)) stringsIn(x, out, depth + 1)
+  return out
+}
+
+function migoriProblems(ctx: ClassCtx, res: ClassResult) {
+  // Migori County may appear ONLY as a coverage input on the Rongo page, for EVERY page class. Every rendered or declared surface
+  // is scanned: section ids, headings, body and claim statements; the manifest title and description (which become the H1, metadata
+  // and JSON-LD name); the verified coverage areas; the location NAP fields (the LocalBusiness JSON-LD name, street address and locality
+  // and the branch designation); and every string in the class data (facts, sources, statements, links, privacy inputs).
+  // The Rongo NAP is exempt from the coverage requirement because it must equal what the ledger attests for that office (the office
+  // record itself is named Migori); on every other page a NAP naming Migori is refused.
+  const r = ctx.record
+  const isRongo = ctx.kind === "location" && ctx.slug === "rongo"
+  const areas = isObj(r.verifiedCoverage) && Array.isArray(r.verifiedCoverage.areas) ? r.verifiedCoverage.areas : []
+  const text: string[] = []
+  for (const s of ctx.sections) if (isObj(s)) text.push(String(s.id ?? ""), String(s.heading ?? ""), ...(Array.isArray(s.body) ? s.body.map(String) : []), ...stringsIn(s.claims))
+  if (ctx.entry && typeof ctx.entry.title === "string") text.push(ctx.entry.title)
+  if (ctx.entry && typeof ctx.entry.description === "string") text.push(ctx.entry.description)
+  text.push(...stringsIn(r.classData))
+  const nap = ctx.kind === "location" && isObj(r.nap) ? stringsIn([r.nap.displayName, r.nap.branchDesignation, r.nap.streetAddress, r.nap.locality]) : []
+  const mentionsInText = text.some((t) => /migori/i.test(t))
   const migoriInAreas = areas.some((a: unknown) => typeof a === "string" && /migori/i.test(a))
-  if (!mentionsInText && !migoriInAreas) return
-  if (ctx.slug !== "rongo") return void res.reasons.push("only the Rongo page may mention Migori")
+  const migoriInNap = nap.some((t) => /migori/i.test(t))
+  if (!mentionsInText && !migoriInAreas && !migoriInNap) return
+  if (!isRongo) return void res.reasons.push("only the Rongo page may mention Migori")
   if (mentionsInText && !migoriInAreas) res.reasons.push("Migori County is mentioned but is not in the verified coverage areas of the Rongo page")
 }
 
@@ -359,11 +377,8 @@ export function classEvaluate(ctx: ClassCtx): ClassResult {
   const { kind, record: r } = ctx
   const policy = Object.hasOwn(PAGE_CLASSES, kind) ? PAGE_CLASSES[kind] : undefined
   if (!policy) return { ...res, reasons: ["kind is not a known page kind"] }
-  if (kind === "location") {
-    locationProblems(ctx, res)
-    return res
-  }
-  if (kind === "service") return res
+  migoriProblems(ctx, res)
+  if (kind === "location" || kind === "service") return res
   const cd = r.classData
   if (!isObj(cd) || cd.classification !== policy.classification) {
     res.reasons.push("class data is missing or of the wrong classification")

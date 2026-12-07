@@ -367,6 +367,39 @@ BAD.push(
   ["location: rongo manifest title names Migori without verified coverage", locw(W.RONGO, { coverage: { serviceIds: [], areas: ["Rongo Town"], evidenceIds: ["OFF-RON-10"] } }, (w) => { w.deps.manifest[0] = { ...w.deps.manifest[0], title: "Security in Rongo and Migori County" } }), /not in the verified coverage areas/],
 )
 
+// ---- Migori exclusivity on EVERY surface and EVERY class (independent review F1, completeness extension): section ids, headings and body,
+// manifest title and description, location NAP fields (LocalBusiness JSON-LD name, street address, locality), class data strings, services.
+const MIGORI_SENTENCE = " It also takes enquiries from people across Migori County and passes each one on."
+const svcw = (opts, fix = (w) => w) => (mod) => { W.setDigestFn(mod.contentDigest); const w = W.world(W.SERVICE, opts); fix(w); return W.redigest(w) }
+const svcSections = (text) => ({ sections: [{ id: "scope", heading: "Scope of the service", body: [text, "A written scope sheet lists the posts, the shift pattern and the exclusions agreed with the operations team before any guard starts work."], evidenceIds: ["SVC-MG-01"], claims: [] }] })
+GOOD.push(
+  ["service page with no Migori wording", svcw(svcSections("The service is described in a written scope sheet that lists each post, the hours it is covered and the supervision it receives."))],
+  ["rongo NAP attested by the office record may name Migori (coverage rule does not apply to the attested NAP)", locw(W.RONGO, { nap: { locality: "Migori" } })],
+)
+const ONLY_RONGO = /only the Rongo page may mention Migori/
+for (const k of ["about", "construction", "verify", "privacy"]) {
+  BAD.push(
+    [`${k}: manifest title names Migori`, mut(PATHS[k], () => {}, { title: "Security guidance for Migori County" }), ONLY_RONGO],
+    [`${k}: manifest description names Migori`, mut(PATHS[k], () => {}, { description: "A neutral description that also names Migori County." }), ONLY_RONGO],
+  )
+}
+for (const k of ["about", "construction", "verify"]) {
+  BAD.push([`${k}: section text names Migori`, mut(PATHS[k], (w) => { w.record.sections[0].body[0] += MIGORI_SENTENCE.replace(" It also takes", " The page also covers").replace(" and passes each one on", "") }), ONLY_RONGO])
+}
+BAD.push(
+  ["construction: section heading names Migori", mut(PATHS.construction, (w) => { w.record.sections[0].heading = "Site security planning in Migori" }), ONLY_RONGO],
+  ["construction: section id names Migori", mut(PATHS.construction, (w) => { w.record.sections[0].id = "migori-planning" }), ONLY_RONGO],
+  ["about: a statutory source title names Migori", mut(PATHS.about, (w) => { w.record.classData.sources[0].title = "Migori County notice" }), ONLY_RONGO],
+  ["insight: a statutory source title names Migori", mut(PATHS.verify, (w) => { w.record.classData.sources[0].title = "Migori County notice" }), ONLY_RONGO],
+  ["location: nairobi NAP display name names Migori", locw(W.NAIROBI, { nap: { displayName: "Migori Test Office" } }), ONLY_RONGO],
+  ["location: nairobi NAP street address names Migori", locw(W.NAIROBI, { nap: { streetAddress: "1 Migori Road" } }), ONLY_RONGO],
+  ["location: nakuru NAP locality names Migori", locw(W.NAKURU, { nap: { locality: "Migori" } }), ONLY_RONGO],
+  ["location: nairobi section heading names Migori", locw(W.NAIROBI, { sections: [{ id: "where", heading: "Enquiries from Migori", body: ["The Nairobi office takes enquiries from the team and passes each one to the right person for a reply.", "A written scope sheet lists the posts, the shift pattern and the exclusions agreed with the operations team before any guard starts work."], evidenceIds: ["OFF-NBO-01"], claims: [] }] }), ONLY_RONGO],
+  ["service: section text names Migori", svcw(svcSections("The service is described in a written scope sheet and covers clients in Migori County with the supervision each post receives.")), ONLY_RONGO],
+  ["service: manifest title names Migori", svcw({}, (w) => { w.deps.manifest[0].title = "Guarding in Migori County" }), ONLY_RONGO],
+  ["service: manifest description names Migori", svcw({}, (w) => { w.deps.manifest[0].description = "A neutral description that names Migori County." }), ONLY_RONGO],
+)
+
 // ---- every canonical evidence id of every class page is load-bearing
 for (const path of ALL_CLASS_PATHS) {
   for (const id of REQUIRED_EVIDENCE[path]) {

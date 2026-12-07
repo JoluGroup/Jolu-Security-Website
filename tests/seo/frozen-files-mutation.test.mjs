@@ -6,7 +6,7 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readF
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { spawnSync } from "node:child_process"
-import { MANIFEST_PATH, listProtected, verifyFrozen } from "../../scripts/seo/frozen-files.mjs"
+import { MANIFEST_PATH, PROTECTED, REQUIRED, buildManifest, listProtected, serializeManifest, verifyFrozen } from "../../scripts/seo/frozen-files.mjs"
 
 const ROOT = path.resolve(import.meta.dirname, "../..")
 
@@ -152,4 +152,43 @@ test("approved exceptions stay narrow: content files are NOT frozen, gate/claims
   assert.deepEqual(verifyFrozen(d), [])
   appendFileSync(path.join(d, "lib/claims.ts"), "\n")
   assert.equal(verifyFrozen(d).length, 1)
+}))
+
+// ---- Release 05 (independent review F2/F3): the gate, class, link, privacy, insight, ingestion and route files are REQUIRED, not only
+// pattern-protected. Deleting one AND regenerating the manifest (as a change that also dropped a pattern would) must still fail.
+const R05_REQUIRED = [
+  "lib/seo/page-classes.ts", "lib/seo/class-rules.ts", "lib/seo/stable-json.ts", "lib/seo/links.ts", "lib/seo/privacy-notice.ts", "lib/seo/privacy-draft.ts",
+  "lib/seo/insight-json-ld.ts", "lib/seo/insight-provenance.ts", "lib/seo/evidence-ingestion.ts", "lib/seo/page-layers.ts", "lib/seo/route-architecture.ts",
+  "lib/seo/records/about.ts", "lib/seo/records/factory.ts", "lib/seo/records/industries.ts", "lib/seo/records/insights.ts", "lib/seo/records/location-links.ts",
+  "lib/seo/records/locations.ts", "lib/seo/records/privacy.ts", "components/pages/class-page.tsx", "components/site-footer.tsx", "components/contact-section.tsx",
+  "lib/seo/traceability.ts", "scripts/seo/ingest-management-answers.mjs",
+  "app/about/page.tsx", "app/privacy/page.tsx",
+  "app/industries/construction/page.tsx", "app/industries/commercial/page.tsx", "app/industries/residential/page.tsx", "app/industries/hospitality/page.tsx",
+  "app/insights/how-to-choose-a-security-company-in-kenya/page.tsx", "app/insights/how-to-verify-a-security-company-psra-licence/page.tsx",
+  "app/insights/how-much-does-it-cost-to-hire-a-security-guard-in-kenya/page.tsx", "app/insights/how-much-does-cctv-installation-cost-in-kenya/page.tsx",
+  "app/locations/nairobi/page.tsx", "app/locations/nakuru/page.tsx", "app/locations/rongo/page.tsx",
+  "tests/helpers/class-world.mjs", "tests/helpers/class-mutants.mjs", "tests/helpers/location-world.mjs", "tests/helpers/location-distinct.mjs",
+  "tests/seo/about-industry-world.mjs", "tests/seo/class-gate-mutation.test.mjs", "tests/seo/class-pages.test.mjs", "tests/seo/evidence-ingestion.test.mjs", "tests/seo/hardening-r05.test.mjs",
+]
+test("the Release 05 gate, class, route and helper files are on the REQUIRED list and are pattern-protected", () => {
+  for (const rel of R05_REQUIRED) {
+    assert.ok(REQUIRED.includes(rel), `REQUIRED lacks ${rel}`)
+    assert.ok(PROTECTED.some((re) => re.test(rel)), `no protection pattern matches ${rel}`)
+  }
+  assert.equal(new Set(REQUIRED).size, REQUIRED.length, "REQUIRED has duplicates")
+})
+for (const rel of R05_REQUIRED) {
+  test(`deleting ${rel} is detected, even when the manifest is regenerated afterwards`, () => withCopy((d) => {
+    if (!existsSync(path.join(d, rel))) return // the lane's own new test file before it exists in a copy cannot be deleted
+    unlinkSync(path.join(d, rel))
+    has(verifyFrozen(d), `protected file deleted or no longer protected: ${rel}`)
+    writeFileSync(path.join(d, MANIFEST_PATH), serializeManifest(buildManifest(d)))
+    has(verifyFrozen(d), `required protected file is not covered by the manifest: ${rel}`)
+  }))
+}
+test("the ingestion CLI, footer, contact section and traceability table are now frozen: modification is detected", () => withCopy((d) => {
+  for (const rel of ["scripts/seo/ingest-management-answers.mjs", "components/site-footer.tsx", "components/contact-section.tsx", "lib/seo/traceability.ts"]) {
+    appendFileSync(path.join(d, rel), "\n")
+    has(verifyFrozen(d), `protected file modified: ${rel}`)
+  }
 }))

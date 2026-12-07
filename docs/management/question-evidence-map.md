@@ -1,4 +1,92 @@
-# Question-to-evidence map for the consolidated management document
+# Question-to-evidence map
+
+## Final questionnaire (current)
+
+Source: `docs/management/final-questionnaire.md` (prepared 7 December 2026, branch `r06/mgmt`). It supersedes the 35-question consolidated document and closes all 13 gaps (`gap-closure-register.md`). Nothing here records an answer, an approval or a verification, and nothing has been sent to management.
+
+### Question count
+
+The final questionnaire has **59 numbered questions** in nine parts, plus a sign-off block (3 signature lines, not questions). Counting method, stated honestly: each numbered question counts once. Eleven numbered questions are tables with lettered sub-rows that are answered separately (questions 7, 8, 9, 10, 11, 12, 13, 14, 15, 18 and 59); the seven-service matrix is 8 numbered questions of 7 cells each (56 answer cells); questions 53 and 54 each have four answer fields. The count is not forced to any target. Reconciliation with the 35 legacy questions: 40 of the 59 carry over from or were split out of legacy questions (old Q8 and Q4-R5 were merged into question 26; old Q9 became questions 41 to 43; old Q10 became questions 44 and 45; old Q7 also produced question 19; old Q4-R7 and Q4-R4 each also produced a company-wide or per-office companion, questions 7 and 14), and 19 have no legacy counterpart (questions 3, 6, 8, 9, 10, 11, 13, 15, 16, 20, 22, 46, 47, 48, 49, 50, 51, 58 and 59). Those 19 are the gap closures that could not be folded into an existing question (GAP-04 to GAP-10 and GAP-12, GAP-13, GAP-03, GAP-05, GAP-06) plus the inputs the reverse check found missing: group affiliation, staffing model, sectors, supplier agreements, rights handling, cookies decision, effective date, About facts-sheet approver and guide reviewers. GAP-11 (address added to question 1, postal address to question 41, contact to question 43) and GAP-09 (partly, into the company-wide statements table in question 7, which also carries About-page items) were consolidated rather than adding a stand-alone question; GAP-01 and GAP-02 also reuse questions 4, 17 and 25 as cross-checks.
+
+Evidence-id notation: `SVC-{MG|CC|EF|EV|K9|AR|VP}-nn` is one id per service. Gate categories: **A** content evidence, **B** production release gate (PRG), **C** post-launch queue (none mapped by design). Question ids in the CSV are `FQ01` to `FQ59`.
+
+### Mapping of the final questions
+
+| Q | Part | Question (short) | Evidence ids | Gate | Closes | Supersedes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1 | Registered legal name of the company, registration number and registered office address | COM-01; PRV-11 (name, number); ABT-PC-02 | A (supporting) + B | GAP-11 | Q1 |
+| 2 | 1 | Is "JOLU SECURITY" the official public trading name the website should use? (YES / NO / REQUIRES VERIFICATION) | COM-02 | A (supporting) | - | Q2 |
+| 3 | 1 | JOLU Group | ABT-PC-01; ABT-01 (company facts sheet); COM-01 | A (conditional: About page) | - | - |
+| 4 | 1 | Telephone numbers | COM-05 | A (mandatory, all 10 pages) | GAP-01 | Q3 |
+| 5 | 1 | Is info@jolusecurity.com the official enquiry email, and who reads it? | COM-06; PRG-05 (recipient for the test enquiry) | A (supporting) + B | - | Q4 |
+| 6 | 1 | Is any one office officially the head office of JOLU SECURITY? If yes, which, and may the website use the words "Head Office"? "No office is... | COM-03 | A (conditional: only if Head Office wording is used) | GAP-05 | - |
+| 7 | 2 | Company-wide statements | ABT-PC-06 (headcount), ABT-PC-07 (years of operation), ABT-01; claims years-operating, guards-deployed, trusted-by-clients, availability-24-7 (company level); CLM-11 (cross-check) | A (conditional: claim gate) | GAP-09 | Q4-R7 (company part) |
+| 8 | 2 | Who delivers each service? For guards, dog handlers, CCTV and fencing installers, alarm responders and close-protection officers: are they e... | SVC-xx-05 (supporting); claims training and vetting (conditional) | A (conditional: claim gate) | - | - |
+| 9 | 2 | Clients, events and photographs | ABT-PC-05 (client relationships); client written permission; photograph clearance and consent record | A (conditional) | GAP-10 | - |
+| 10 | 2 | Prices | Pricing disclosure decision (written management decision); scoped pricing claim; INS-CGH and INS-CCI cost guides | A (conditional: claim gate) | GAP-07 | - |
+| 11 | 2 | Sectors | IND-CON-01, IND-COM-01, IND-RES-01, IND-HOS-01; IND-xxx-SX (sector experience); ABT-PC-05 (sectors served) | A (mandatory per sector page) | - | - |
+| 12 | 3 | Which offices are open and staffed today? For each, give the street address exactly as on its signage, and how the signage describes it (for... | COM-04; OFF-NBO-01, OFF-NBO-02, OFF-NAK-01, OFF-NAK-02, OFF-RON-01, OFF-RON-02 (name, designation, address); ABT-PC-03 (operating footprint) | A (mandatory, location pages) | - | Q5 |
+| 13 | 3 | Office telephone numbers | OFF-NBO-05, OFF-NAK-05, OFF-RON-05 | A (mandatory, location pages) | GAP-01 | - |
+| 14 | 3 | What does each open office actually provide and cover? For each office: which of the seven services are provided from that office, and which... | OFF-NBO-06, OFF-NAK-06, OFF-RON-06 (services); OFF-NBO-10, OFF-NAK-10, OFF-RON-10 (areas); SVC-xx-02 (cross-check) | A (mandatory, location pages) | GAP-02 | Q4-R4 (per-office part) |
+| 15 | 3 | Opening days and hours, and a named contact | OFF-NBO-07, OFF-NAK-07, OFF-RON-07 (definition not found in the repository: assumption, see note) | A (mandatory, location pages) | GAP-03 | - |
+| 16 | 3 | Does the Nakuru office operate as a showroom that is open to customers? (YES / NO / REQUIRES VERIFICATION) | OFF-NAK-11 | A (conditional: Nakuru "Regional Office & Showroom" wording only) | GAP-06 | - |
+| 17 | 3 | Which counties and towns does the company actually serve across the whole company? Name any area you do not cover | CLM-11; OFF-xxx-10 (cross-check with question 14) | A | - | Q6 |
+| 18 | 4 | Does the company hold a current PSRA licence or registration? If yes: holder name, number, issue and expiry dates, which services it covers,... | CMP-01, CMP-02, CMP-03, CMP-04, CLM-01 (licence evidence: expiry date mandatory); ABT-PC-04 | A (conditional: claim gate) | - | Q7 |
+| 19 | 4 | Does the company hold any other licence, permit or registration that the website might need to mention or that its services depend on (for e... | CMP-02, CMP-03, CMP-04; CLM-01 | A (conditional: claim gate) | - | Q7 (other permits) |
+| 20 | 4 | Regulator sentence on the manned guarding page | CMP-05; reference-only claim (not licensed-compliant) | A (conditional: claim gate) | GAP-08 | - |
+| 21 | 5 | Is it offered today? (YES / NO / NOT APPLICABLE / REQUIRES VERIFICATION) | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-01 | A (mandatory, per service page) | - | Q4-R1 |
+| 22 | 5 | The website's current one-sentence description is shown in the table under this part | CNT-01 | A (mandatory, 7 service pages) | GAP-04 | - |
+| 23 | 5 | What is included? | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-01 | A (mandatory) | - | Q4-R2 |
+| 24 | 5 | What is not included? | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-01 | A (mandatory) | - | Q4-R3 |
+| 25 | 5 | Where is it delivered, and from which office? | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-02; OFF-xxx-06 (cross-check) | A (mandatory) | - | Q4-R4 |
+| 26 | 5 | May the company lawfully advertise and provide it? Any conditions? Who confirmed this (legal adviser, letter from the authority)? | CMP-05 | A (mandatory, per service page) | - | Q8; Q4-R5 |
+| 27 | 5 | Which extra claims can you back with documents (training, vetting, 24-hour cover, response times, warranties)? Or write NONE. | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-05 (conditional); claims availability-24-7, reply-time, warranty, training | A (conditional: claim gate) | - | Q4-R7 |
+| 28 | 5 | Who (name and role) confirms that this service description is accurate? | SVC-{MG\|CC\|EF\|EV\|K9\|AR\|VP}-07; CNT-01 (named approver) | A (mandatory) | - | Q4-R6 |
+| 29 | 5 | Manned guarding | SVC-MG-01; availability-24-7 claim (conditional) | A (mandatory scope / conditional claims) | - | Q4-X-MG |
+| 30 | 5 | CCTV installation | SVC-CC-01; SVC-CC-05 / warranty claim (conditional) | A (mandatory scope / conditional claims) | - | Q4-X-CC |
+| 31 | 5 | Electric fencing | SVC-EF-01; SVC-EF-05 (conditional) | A (mandatory scope / conditional claims) | - | Q4-X-EF |
+| 32 | 5 | Alarm response | SVC-AR-01; reply-time claim (conditional) | A (mandatory scope / conditional claims) | - | Q4-X-AR |
+| 33 | 5 | Events security | SVC-EV-01 | A (mandatory scope / conditional claims) | - | Q4-X-EV |
+| 34 | 5 | K9 unit services | SVC-K9-01; SVC-K9-05 (conditional) | A (mandatory scope / conditional claims) | - | Q4-X-K9 |
+| 35 | 5 | VIP close protection | SVC-VP-01; CMP-05 (armed service) | A (mandatory scope / conditional claims) | - | Q4-X-VP |
+| 36 | 6 | CCTV monitoring (remote or on-site monitoring of cameras). | SVC-CC-01; CLM-10 (PRG-08) | A (cross-check) + B (legacy wording) | - | Q5-1 |
+| 37 | 6 | K9 detection (explosives or narcotics). A YES needs legal and qualification documents. | SVC-K9-01; CLM-10 (PRG-08) | A (cross-check) + B (legacy wording) | - | Q5-2 |
+| 38 | 6 | Door staff / bouncer services. | SVC-EV-01; CLM-10 (PRG-08) | A (cross-check) + B (legacy wording) | - | Q5-3 |
+| 39 | 6 | 24-hour alarm response. A YES needs written operations confirmation of a documented procedure. | SVC-AR-01; availability-24-7 claim; CLM-10 (PRG-08) | A (cross-check) + B (legacy wording) | - | Q5-4 |
+| 40 | 6 | Fire-alert response | No service id (closest SVC-AR-01 deliberately not used); CLM-10 (PRG-08) | A (cross-check) + B (legacy wording) | - | Q5-5 |
+| 41 | 7 | Which legal entity is responsible for enquiries received through the website: the one in question 1, or another? If another, give its legal ... | PRV-11 (controller: name, number, postal address); PRG-01 | B (PRG-01) | GAP-11 | Q9 (entity) |
+| 42 | 7 | Is the company registered with the Office of the Data Protection Commissioner (ODPC)? If yes, give the registration number and attach the ce... | PRV-12 | B (PRG-01) | - | Q9 (ODPC) |
+| 43 | 7 | Privacy contact | PRV-13 | B (PRG-01) | GAP-11 | Q9 (contact) |
+| 44 | 7 | Which company or service hosts the mailbox that receives website enquiries (the email provider, for example the company that runs your email... | PRV-14 | B (PRG-01) | - | Q10 (where kept) |
+| 45 | 7 | Who can read enquiry emails, how long are they kept, and when are they deleted? Is there a written retention rule? | PRV-15 | B (PRG-01) | - | Q10 (who, how long) |
+| 46 | 7 | Which outside companies handle enquiry details for you (for example your email host, IT support, or a partner who receives enquiries)? For e... | PRV-20 (management awareness part); PRV-14 | B (PRG-01) | - | - |
+| 47 | 7 | Marketing and sharing | PRV-21 | B (PRG-01) | GAP-12 | - |
+| 48 | 7 | How are requests from individuals handled (to see, correct or delete their information, or to complain)? Who in the company receives them, a... | PRV-22 (rights contact and practice; the legal wording is for the legal adviser) | B (PRG-01) | - | - |
+| 49 | 7 | Visitor statistics and cookies | PRV-24 (cookies, analytics and consent state) | B (PRG-01) | - | - |
+| 50 | 7 | On what date should the privacy notice take effect, and who records the version label (for example Version 1.0)? | PRV-23 | B (PRG-01) | - | - |
+| 51 | 7 | Who is the company's legal adviser (name, firm, contact) who will confirm the legal basis for handling enquiries, the wording of individuals... | PRV-16 (legal basis); PRV-20 (terms); PRV-22 (rights wording): legal-counsel inputs | B (PRG-01) | GAP-13 | - |
+| 52 | 7 | Who must approve the final privacy notice before it is published (name and role: Director, Data Protection Officer, legal counsel or Chief E... | PRV-01 (authorised approver); PRV-02 (approval record at sign-off); PRG-01 (approval step) | B (PRG-01) | - | Q11 |
+| 53 | 8 | Company profile PDF: keep, correct or withdraw? Which statements are true and may stay, and which must be corrected or removed? Who writes t... | PRG-08 (absorbs CLM-10) | B | - | Q6-PROFILE |
+| 54 | 8 | Brochure PDF: keep, correct or withdraw? Which statements are true and may stay, and which must be corrected or removed? (It also lists Eldo... | PRG-08 (absorbs CLM-10) | B | - | Q6-BROCHURE |
+| 55 | 9 | Operations approver: confirms that service descriptions are accurate. | SVC-xx-07; CNT-01 | A (mandatory) | - | Q7-OPS |
+| 56 | 9 | Compliance approver: confirms regulatory wording, and signs off the About page, the sector pages and the four guides (or name a different pe... | CMP-05; CMP-06; ABT-02; IND-CON-02, IND-COM-02, IND-RES-02, IND-HOS-02; INS-xxx-02 | A (mandatory) | - | Q7-COMP |
+| 57 | 9 | Content reviewer: reads website text before it is published. | CNT-10; editorial review | A (mandatory, all 10 pages) | - | Q7-CONTENT |
+| 58 | 9 | About page facts sheet | ABT-01 | A (mandatory, About page) | - | - |
+| 59 | 9 | The four educational guides | INS-HCS-01, INS-VPL-01, INS-CGH-01, INS-CCI-01; INS-xxx-02 | A (mandatory per guide) | - | - |
+
+Full text, what an answer unlocks and ambiguity notes per question: `question-evidence-map.csv` (rows with RowType `final question`; two extra columns `ClosesGaps` and `SupersedesLegacyQuestions`).
+
+### Reverse completeness check
+
+108 evidence ids were checked (all category A ids of `REQUIRED_EVIDENCE`, the conditional and supporting ids, PRV-01, PRV-02, PRV-11 to PRV-24, ABT-PC-01 to ABT-PC-07, and PRG-01, PRG-05, PRG-08). 105 appear in the final map. The rest are intentionally excluded: PRV-17, PRV-18, PRV-19 (technical; engineering checklist E15, E07, E03). Also not management answers and therefore not mapped: the ABT-10/ABT-11 and INS-xxx-10..99 statutory source entries (verifier task), the legal wording inputs inside PRV-16, PRV-20 and PRV-22 (legal counsel; question 51 names the adviser), PRG-02/03/04/06/07 and PLQ-01..08. Detail: `gap-closure-register.md`.
+
+### Legacy rows kept for the ingestion tool
+
+`tests/seo/evidence-ingestion.test.mjs` and `lib/seo/evidence-ingestion.ts` still use the 35 legacy question ids and read the legacy rows in the CSV. They are kept unchanged below (the 13 GAP rows are now marked CLOSED). Updating the ingestion tool to the `FQ` ids is a code change outside this lane (engineering checklist E22).
+
+---
+
+## Legacy 35-question consolidated document (superseded)
 
 Source of the questions: `/home/claude/reports/r04/management-doc.md` (the management verification and approval document, prepared 30 November 2026; the Docs artifact could not be read from the repository environment, so the saved file is used). Evidence requirements: `lib/seo/publication-requirements.ts`, `lib/seo/release-gates.ts`, `docs/seo/release04-evidence-gated-inventory.md`, `docs/privacy/privacy-notice-draft.md`, `docs/seo/release04b-gate-dispositions.md`, and the published `docs/release04b/management-questionnaire.{md,csv}` (read-only). Nothing here records an answer, an approval or a verification.
 

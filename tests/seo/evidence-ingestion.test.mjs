@@ -4,7 +4,7 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { createHash } from "node:crypto"
-import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync, rmSync } from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
@@ -607,6 +607,89 @@ test("CLI refuses to write over the ledger, manifest, source or any non-proposal
     assert.equal(readFileSync(path.join(d, "other.json"), "utf8"), '{"keep":true}')
     assert.equal(cli(answers, `--out=${path.join(FX, "answers-basic.json")}`).status, 2)
     assert.equal(sha("lib/seo/evidence-ledger.ts"), before)
+  } finally {
+    rmSync(d, { recursive: true, force: true })
+  }
+})
+
+// Independent review F3: --out is an ALLOWLIST (absolute, outside the real repository root, no symlink, no '..'), not a denylist.
+test("CLI refuses every --out inside the repository, including tests/ and docs/, and writes nothing there", () => {
+  const answers = `--answers=${path.join(FX, "answers-basic.json")}`
+  const targets = ["tests/zz-ingest-out.json", "docs/zz-ingest-out.json", "docs/management/zz-ingest-out.json", "tests/seo/zz-ingest-out.json", "lib/zz-ingest-out.json", "app/zz-ingest-out.json", "zz-ingest-out.json", "public/zz-ingest-out.json", "legacy-static/zz-ingest-out.json"]
+  for (const rel of targets) {
+    const abs = path.join(root, rel)
+    const r = cli(answers, `--out=${abs}`)
+    try {
+      assert.equal(r.status, 2, `${rel}: ${r.stdout}${r.stderr}`)
+      assert.match(r.stderr, /outside the repository|existing directory/, rel)
+      assert.equal(existsSync(abs), false, `${rel} was written`)
+    } finally {
+      rmSync(abs, { force: true })
+    }
+  }
+})
+
+test("CLI refuses relative paths and '..' traversal, even when the target would resolve outside or inside the repository", () => {
+  const d = tmp()
+  const answers = `--answers=${path.join(FX, "answers-basic.json")}`
+  try {
+    const cases = [
+      "zz-ingest-rel.json",
+      "./zz-ingest-rel.json",
+      "../zz-ingest-rel.json",
+      "docs/../tests/zz-ingest-rel.json",
+      `${d}/../${path.basename(d)}/zz.json`,
+      `${root}/docs/../../zz-ingest-rel.json`,
+      path.join(root, "tests", "..", "tests", "zz-ingest-rel.json"),
+    ]
+    for (const out of cases) {
+      const r = cli(answers, `--out=${out}`)
+      assert.equal(r.status, 2, `${out}: ${r.stdout}${r.stderr}`)
+    }
+    for (const f of [path.join(root, "zz-ingest-rel.json"), path.join(root, "tests", "zz-ingest-rel.json"), path.join(path.dirname(root), "zz-ingest-rel.json"), path.join(d, "zz.json")]) assert.equal(existsSync(f), false, f)
+  } finally {
+    rmSync(d, { recursive: true, force: true })
+  }
+})
+
+test("CLI refuses an --out that reaches the repository through a symbolic link (directory or file) and writes nothing", () => {
+  const d = tmp()
+  const answers = `--answers=${path.join(FX, "answers-basic.json")}`
+  try {
+    symlinkSync(path.join(root, "docs"), path.join(d, "docs-link"))
+    symlinkSync(path.join(root, "tests"), path.join(d, "tests-link"))
+    symlinkSync(root, path.join(d, "root-link"))
+    for (const out of [path.join(d, "docs-link", "zz-ingest-link.json"), path.join(d, "tests-link", "seo", "zz-ingest-link.json"), path.join(d, "root-link", "zz-ingest-link.json")]) {
+      assert.equal(cli(answers, `--out=${out}`).status, 2, out)
+    }
+    for (const f of ["docs/zz-ingest-link.json", "tests/seo/zz-ingest-link.json", "zz-ingest-link.json"]) assert.equal(existsSync(path.join(root, f)), false, f)
+    // a symbolic link as the file itself: dangling into the repository, and pointing at an outside proposals file
+    symlinkSync(path.join(root, "docs", "zz-ingest-file.json"), path.join(d, "dangling.json"))
+    assert.equal(cli(answers, `--out=${path.join(d, "dangling.json")}`).status, 2)
+    assert.equal(existsSync(path.join(root, "docs", "zz-ingest-file.json")), false)
+    const real = path.join(d, "real.json")
+    assert.equal(cli(answers, `--out=${real}`).status, 0)
+    symlinkSync(real, path.join(d, "to-real.json"))
+    assert.equal(cli(answers, `--out=${path.join(d, "to-real.json")}`).status, 2)
+  } finally {
+    rmSync(d, { recursive: true, force: true })
+  }
+})
+
+test("CLI refuses a missing directory, a directory as the file, and an existing non-proposals file outside the repository", () => {
+  const d = tmp()
+  const answers = `--answers=${path.join(FX, "answers-basic.json")}`
+  try {
+    assert.equal(cli(answers, `--out=${path.join(d, "no-such-dir", "p.json")}`).status, 2)
+    mkdirSync(path.join(d, "dir.json"))
+    assert.equal(cli(answers, `--out=${path.join(d, "dir.json")}`).status, 2)
+    writeFileSync(path.join(d, "notes.json"), '{"schema":"something-else"}')
+    assert.equal(cli(answers, `--out=${path.join(d, "notes.json")}`).status, 2)
+    assert.equal(readFileSync(path.join(d, "notes.json"), "utf8"), '{"schema":"something-else"}')
+    // an outside directory is accepted, and a previous proposals file may be rewritten
+    const ok = path.join(d, "ok.json")
+    assert.equal(cli(answers, `--out=${ok}`).status, 0)
+    assert.equal(cli(answers, `--out=${ok}`).status, 0)
   } finally {
     rmSync(d, { recursive: true, force: true })
   }

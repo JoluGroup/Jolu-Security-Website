@@ -10,10 +10,22 @@ A tool that turns management's answers into PROPOSED evidence entries for a huma
 
 ```
 node --import ./tests/register.mjs scripts/seo/ingest-management-answers.mjs \
-  --answers=answers.json --out=proposals.json [--ledger=ledger.json | --no-ledger] [--as-of=YYYY-MM-DD] [--fail-on-conflict]
+  --answers=answers.json --out=/tmp/proposals.json [--ledger=ledger.json | --no-ledger] [--as-of=YYYY-MM-DD] [--fail-on-conflict]
 ```
 
-Exit 0 written; 1 input problem (nothing written); 2 usage error or a refused output path; 3 written, but `--fail-on-conflict` and conflicts exist. `--out` must be a new `.json` file (or a previous proposals file), outside lib, app, components, scripts, and not named like a ledger or manifest. The repository ledger is read (never written) for contradiction checks unless `--ledger` or `--no-ledger` is given.
+Exit 0 written; 1 input problem (nothing written); 2 usage error or a refused output path; 3 written, but `--fail-on-conflict` and conflicts exist. The repository ledger is read (never written) for contradiction checks unless `--ledger` or `--no-ledger` is given.
+
+### Where `--out` may point (allowlist, fail closed)
+
+`--out` is an allowlist, not a denylist. The proposals file must be written **outside the repository**, so the tool cannot touch `lib`, `app`, `components`, `scripts`, `tests`, `docs`, `public`, the ledger, the manifest or the records. The tool refuses with exit 2, before anything is written, unless every one of these holds:
+
+- the path is absolute (for example under the system temporary directory, or any explicit directory outside the repository); a relative path is refused;
+- the path has no `..` segment;
+- the directory exists, and its real location (symbolic links resolved) is outside the real repository root; a symlinked directory that leads into the repository is refused;
+- the file name ends in `.json`, is not named like a ledger, manifest or frozen-files file, and is not a symbolic link or a directory;
+- it is not the answers file; and if the file already exists it is a previous proposals file (schema `jolu-proposed-evidence/1`), which is then rewritten.
+
+Copy a reviewed proposals file into the repository only by hand, in a reviewed change; the tool never does. The script itself is frozen (listed in `scripts/seo/frozen-files.mjs`), so a change to this rule needs a manifest regeneration in a reviewed commit.
 
 ## Input format
 

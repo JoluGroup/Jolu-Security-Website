@@ -155,30 +155,171 @@ export const ROADMAP_DISPOSITIONS: readonly RoadmapDisposition[] = Object.freeze
   },
 ])
 
+/**
+ * Recovery vocabulary (Release 05, lane RECON).
+ * RECOVERED: the source itself is available and checksum-verified (held privately, outside Git).
+ * RECONSTRUCTED: rebuilt from recovered sources by the engineering lane; labelled reconstructed, never presented as the original.
+ * UNAVAILABLE: the original does not exist in any available source.
+ */
+export const RECOVERY_STATUS_VOCABULARY = Object.freeze({
+  RECOVERED: "Source available, checksum-verified, held privately outside Git",
+  RECONSTRUCTED: "Rebuilt from recovered sources; not the original artefact",
+  UNAVAILABLE: "The original is not available in any source",
+} as const)
+export type RecoveryStatus = keyof typeof RECOVERY_STATUS_VOCABULARY
+
+/** How a figure relates to the workbooks. */
+export const FIGURE_BASIS_VOCABULARY = Object.freeze({
+  "DIRECT WORKBOOK FIGURE": "Counted from workbook cells",
+  "DERIVED, REPRODUCED BY STATED RULE": "Not a workbook cell; reproduced from workbook data by a stated rule",
+  "DERIVED, ARITHMETIC ONLY": "Not a workbook cell; the sum reproduces only under an engineering convention that the sources do not fix",
+} as const)
+export type FigureBasis = keyof typeof FIGURE_BASIS_VOCABULARY
+
 export type SourceRecoveryRow = {
   id: string
   artifact: string
+  /** The historical figure label, kept as it was first recorded. */
   size: string
-  status: "SOURCE RECOVERY DEFERRED"
+  status: RecoveryStatus
+  basis: FigureBasis
+  /** What was actually found when the figure was re-derived from the recovered workbooks. */
+  recount: string
   /** What is NOT done: the repository neither drops, marks N/A nor rebuilds these rows from assumptions. */
   handling: string
 }
-export const SOURCE_RECOVERY_REGISTER: readonly SourceRecoveryRow[] = Object.freeze(
-  [
-    ["SR-01", "Additional requirement rows", "189 rows"],
-    ["SR-02", "Original traceability matrix", "500 rows"],
-    ["SR-03", "Reconciliation groups", "271 groups"],
-    ["SR-04", "AI-visibility prompt slots", "160 slots"],
-    ["SR-05", "Original SEO and AEO workbooks", "2 workbooks"],
-    ["SR-06", "Original reconciliation reports", "reports"],
-  ].map(([id, artifact, size]) => ({
-    id,
-    artifact,
-    size,
-    status: "SOURCE RECOVERY DEFERRED" as const,
-    handling: "Source not in this repository. Not dropped, not marked not applicable and not rebuilt from assumptions; restored only from the original sources.",
-  })),
-)
+const HELD_PRIVATELY = "Held privately outside Git; never committed."
+export const SOURCE_RECOVERY_REGISTER: readonly SourceRecoveryRow[] = Object.freeze([
+  {
+    id: "SR-01",
+    artifact: "Additional requirement rows",
+    size: "189 rows",
+    status: "RECONSTRUCTED",
+    basis: "DERIVED, ARITHMETIC ONLY",
+    recount: "181 workbook data rows outside KEYWORD MASTER and Prompt tests (SEO 123, AEO 58). 189 = 181 + 8 synthesised prompt-group rows (phase x platform), which is an engineering convention, not a workbook figure.",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions; the 181 rows are listed one by one in the requirements register. The figure 189 is not forced. ${HELD_PRIVATELY}`,
+  },
+  {
+    id: "SR-02",
+    artifact: "Original traceability matrix",
+    size: "500 rows",
+    status: "RECONSTRUCTED",
+    basis: "DERIVED, ARITHMETIC ONLY",
+    recount: "No sheet in either workbook is a matrix. 500 = 311 keyword + 181 requirement + 8 synthesised prompt-group rows. Grouping the 160 slots by prompt instead gives 512 (311 + 181 + 20), so the total depends on the convention. The original matrix itself is UNAVAILABLE; the reconstruction is labelled as such.",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions; restored only from the original sources. ${HELD_PRIVATELY}`,
+  },
+  {
+    id: "SR-03",
+    artifact: "Reconciliation groups",
+    size: "271 groups",
+    status: "RECONSTRUCTED",
+    basis: "DERIVED, REPRODUCED BY STATED RULE",
+    recount: "No workbook cell holds 271. Grouping the 311 keywords by equal word sets after dropping the word in gives 271 groups (231 singletons, 40 pairs), and all 40 variant-labelled rows fall in a pair. Reproduced from the earlier lexical rule as described; the original grouping output is UNAVAILABLE.",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions; the rule is tested against the repository keyword registry. ${HELD_PRIVATELY}`,
+  },
+  {
+    id: "SR-04",
+    artifact: "AI-visibility prompt slots",
+    size: "160 slots",
+    status: "RECOVERED",
+    basis: "DIRECT WORKBOOK FIGURE",
+    recount: "160 slots: 20 prompts x 4 platforms x 2 phases, all result cells blank (no test has been run). The 20 interim ChatGPT runs (task T22) are outside the grid and tracked separately.",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions; prompt texts stay out of the repository. ${HELD_PRIVATELY}`,
+  },
+  {
+    id: "SR-05",
+    artifact: "Original SEO and AEO workbooks",
+    size: "2 workbooks",
+    status: "RECOVERED",
+    basis: "DIRECT WORKBOOK FIGURE",
+    recount: "Both workbooks present and SHA-256 verified against the expected values (SEO 9374da6f...abc815, AEO 18d3ef7a...e2be618). The SEO copy is the (1) file; the repository data builder cites the name without (1).",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions. ${HELD_PRIVATELY}`,
+  },
+  {
+    id: "SR-06",
+    artifact: "Original reconciliation reports",
+    size: "reports",
+    status: "UNAVAILABLE",
+    basis: "DERIVED, ARITHMETIC ONLY",
+    recount: "The historical reports are not available. A reconstructed reconciliation exists privately and is labelled reconstructed; it is not a substitute for the originals.",
+    handling: `Not dropped, not marked not applicable and not rebuilt from assumptions; restored only from the original sources. ${HELD_PRIVATELY}`,
+  },
+])
+
+/** Figures read directly from workbook cells (recount by the RECON lane with openpyxl against the checksum-verified workbooks). */
+export const DIRECT_WORKBOOK_FIGURES = Object.freeze({
+  keywordRows: 311,
+  additionalRequirementRows: 181,
+  additionalRequirementRowsBySheet: Object.freeze({
+    "EXECUTIVE DASHBOARD": 14,
+    "CLUSTER STRATEGY": 14,
+    "PAGE MAP & META": 17,
+    "90 DAY ROADMAP": 17,
+    "EDITORIAL CALENDAR": 20,
+    "LOCAL SEO": 15,
+    "TECHNICAL AUDIT": 10,
+    "KPI SCORECARD": 8,
+    "SOURCES & METHODS": 8,
+    Audit: 15,
+    Execution: 28,
+    "Content plan": 15,
+  }),
+  promptSlots: 160,
+  prompts: 20,
+  platforms: 4,
+  phases: 2,
+  /** Task T22: outside the 160-slot grid. */
+  interimChatGptRuns: 20,
+  pageMapRows: 17,
+  technicalAuditRows: 10,
+  kpiRows: 8,
+  /** CLUSTER STRATEGY candidates sum to 309 while KEYWORD MASTER has 311 (Compliance cluster, KW-295 and KW-296, is not on the sheet). Documented, not corrected. */
+  clusterSheetCandidateSum: 309,
+} as const)
+
+/** Engineering figures that are NOT workbook cells. Reproduction was run from the workbook data and compared; totals are not forced. */
+export const DERIVED_ENGINEERING_FIGURES = Object.freeze({
+  matrixRows: { value: 500, formula: "311 keyword + 181 requirement + 8 synthesised prompt-group rows", basis: "DERIVED, ARITHMETIC ONLY" as FigureBasis, alternative: "311 + 181 + 20 prompt groups = 512" },
+  requirementRowsWithGroups: { value: 189, formula: "181 requirement + 8 synthesised prompt-group rows", basis: "DERIVED, ARITHMETIC ONLY" as FigureBasis, alternative: "181 workbook data rows" },
+  intentGroups: { value: 271, formula: "311 keywords minus 40 variant pairs (equal word sets after dropping the word in)", basis: "DERIVED, REPRODUCED BY STATED RULE" as FigureBasis, alternative: "workbook-native groupings: 15 clusters, 37 distinct target URLs" },
+  syntheticPromptGroupRows: 8,
+} as const)
+
+export type TrackedItem = { id: string; source: string; item: string; count: number; milestone: PostLaunchMilestone; status: "TRACKED, NOT RUN"; note: string }
+type PostLaunchMilestone = "POST-LAUNCH OPTIMIZATION"
+/** Tracked post-launch items that no gate or queue item names. */
+export const TRACKED_POST_LAUNCH_ITEMS: readonly TrackedItem[] = Object.freeze([
+  {
+    id: "TI-01",
+    source: "Execution task T22",
+    item: "Interim directional rerun of the 20 prompts on ChatGPT only",
+    count: 20,
+    milestone: "POST-LAUNCH OPTIMIZATION",
+    status: "TRACKED, NOT RUN",
+    note: "Outside the 160-slot grid and not a sheet row; PLQ-04 describes baseline and day-90 reads only. No result exists.",
+  },
+])
+
+/** Release milestones for the requirements register (docs/seo/requirements-register-r05.md). Additive: does not change STATUS_VOCABULARY. */
+export const MILESTONE_VOCABULARY = Object.freeze({
+  "MANDATORY PRE-LAUNCH ACCEPTANCE": "Must be accepted on the deployed candidate before launch",
+  "POST-LAUNCH OPTIMIZATION": "Starts or matters only after publication",
+  "PLANNED ARCHITECTURE/INTEGRATION EXPANSION": "No route, record or integration exists by decision",
+  IMPLEMENTED: "A repository control and its test exist",
+  "EVIDENCE-GATED": "Cannot be published until named evidence ids are attested",
+  "EXTERNAL ACTION": "Work outside the repository",
+  "DOCUMENTED DISPOSITION": "Deliberate decision recorded in the repository",
+  INFORMATIONAL: "Workbook context with no deliverable",
+} as const)
+export type Milestone = keyof typeof MILESTONE_VOCABULARY
+
+export const MANDATORY_PRE_LAUNCH_ITEMS = Object.freeze([
+  { topic: "Core Web Vitals", sources: ["TECH-03", "RM-09"], carriers: [] as string[], control: "NONE" },
+  { topic: "Form conversion testing", sources: ["RM-16", "T20"], carriers: ["PRG-03", "PLQ-03"], control: "PARTIAL" },
+  { topic: "Genuine production build", sources: ["T07", "T03", "A11", "A12", "TECH-07"], carriers: [] as string[], control: "NONE" },
+  { topic: "Deployed publication-gate verification", sources: ["TECH-01", "T26", "A09", "RM-02", "DASH-16"], carriers: ["PRG-03", "PRG-06"], control: "PARTIAL" },
+  { topic: "Enquiry delivery verification", sources: ["T20", "T27", "TECH-09"], carriers: ["PRG-05"], control: "COVERED, EVIDENCE PENDING" },
+] as const)
 
 /** Full reconciliation of the original 500-row matrix is NOT claimed anywhere in the repository. */
 export const FULL_RECONCILIATION_CLAIMED = false as const

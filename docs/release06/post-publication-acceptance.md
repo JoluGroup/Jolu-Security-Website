@@ -60,12 +60,12 @@ git ls-remote https://github.com/<owner>/<repo>.git refs/heads/main             
 
 Set `HOST` to the public host for the public runs. For the protected preview, the owner opens each URL in a signed-in browser, and reads the status from DevTools, Network (or the tab title for the 404 page); engineering does not receive any cookie or token.
 
-Routes in code (verified by listing `app/**/page.tsx` in this worktree): the homepage, `/blog` (a live noindex placeholder), and 19 gated routes. Expected from the request: "all 20 unpublished routes genuine 404". The code lists 19 gated pages plus `/blog`; reconcile with the coordinator which 20 are meant (`launch-sequencing.md` section 5). Until reconciled, accept the 19 as 404 and record `/blog` separately (PA-04).
+Routes in code (verified by listing `app/**/page.tsx` in this worktree): the homepage, `/blog` (a live noindex placeholder), and 20 gated routes. Expected from the request: "all 20 unpublished routes genuine 404". The code lists 20 gated pages (7 services, 4 industries, 4 insights, 3 locations, about, privacy), which are the 20 expected to be 404; `/blog` is a separate live noindex placeholder recorded under PA-04. (An earlier draft of this document miscounted the gated routes as 19; the list below has 20 entries.)
 
 | # | Check | Command (public host) | Pass criterion | Status |
 | --- | --- | --- | --- | --- |
 | PA-01 | Homepage OK | `curl -s -o /dev/null -w "%{http_code} %{url_effective}\n" -L "$HOST/"` | 200 | PENDING |
-| PA-02 | 19 gated routes answer a GENUINE 404 | see loop below | every line `404`, no redirect, not a 200 with a "not found" body | PENDING |
+| PA-02 | 20 gated routes answer a GENUINE 404 | see loop below | every line `404`, no redirect, not a 200 with a "not found" body | PENDING |
 | PA-03 | Educational and Retail industries unavailable | `curl -s -o /dev/null -w "%{http_code}\n" "$HOST/industries/educational"` and `.../industries/retail` | 404 (these two have no route files in this worktree: `app/industries/` holds commercial, construction, hospitality, residential only) | PENDING |
 | PA-04 | `/blog` placeholder | `curl -s "$HOST/blog" \| grep -io '<meta name="robots"[^>]*>'` | 200 with `noindex` (code: `LIVE_PAGES` marks it `indexable: false`). If the coordinator wants it to be 404 this is a code change, not an acceptance decision | PENDING |
 | PA-05 | `/locations/migori` unavailable | `curl -s -o /dev/null -w "%{http_code}\n" "$HOST/locations/migori"` | 404 | PENDING |
@@ -77,7 +77,7 @@ Routes in code (verified by listing `app/**/page.tsx` in this worktree): the hom
 | PA-11 | Security headers | `curl -sI "$HOST/" \| grep -iE 'x-content-type-options\|referrer-policy\|strict-transport-security\|permissions-policy'` | the four headers from `next.config.ts` present | PENDING |
 | PA-12 | `www` and apex behaviour | `curl -sI "https://www.jolusecurity.com/" \| head -5` | per the Vercel domain setting (a redirect to the apex or the same page); canonical stays the apex | PENDING (after step 10) |
 
-Loop for PA-02 (the 19 gated routes, from `app/**/page.tsx`):
+Loop for PA-02 (the 20 gated routes, from `app/**/page.tsx`):
 
 ```
 for p in /about /privacy \

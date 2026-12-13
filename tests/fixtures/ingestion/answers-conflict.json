@@ -1,0 +1,10 @@
+{ "answers": [
+  { "questionId": "Q4-R1", "service": "AR", "answer": "NO" },
+  { "questionId": "Q5-4", "answer": "YES" },
+  { "questionId": "Q4-R1", "service": "MG", "answer": "YES" },
+  { "questionId": "Q4-R1", "service": "MG", "answer": "NO" },
+  { "questionId": "Q4-R5", "service": "CC", "answer": "YES" },
+  { "questionId": "Q8", "service": "CC", "answer": "NO" },
+  { "questionId": "Q5", "answer": "Nakuru is open" },
+  { "questionId": "Q6", "answer": "Nakuru office is now closed" }
+] }
